@@ -91,21 +91,15 @@
     /*================================
     datatable active
     ==================================*/
-    if ($('#dataTable').length) {
-        $('#dataTable').DataTable({
-            responsive: true
-        });
-    }
-    if ($('#dataTable2').length) {
-        $('#dataTable2').DataTable({
-            responsive: true
-        });
-    }
-    if ($('#dataTable3').length) {
-        $('#dataTable3').DataTable({
-            responsive: true
-        });
-    }
+    ['#dataTable', '#dataTable2', '#dataTable3'].forEach(function(sel) {
+        var $tbl = $(sel);
+        if ($tbl.length && !$tbl.find('tbody td[colspan]').length) {
+            $tbl.DataTable({
+                responsive: true,
+                order: []
+            });
+        }
+    });
 
 
     /*================================

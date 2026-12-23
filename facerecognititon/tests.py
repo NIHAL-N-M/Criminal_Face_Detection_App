@@ -219,6 +219,7 @@ class FeatureIntegrationTests(TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, 'detectionsMap')
         self.assertContains(page, 'Locate on Map')
+        self.assertContains(page, 'Google Maps')
 
         api_resp = self.client.get('/api/detections_map?status=Wanted')
         self.assertEqual(api_resp.status_code, 200)
@@ -231,3 +232,9 @@ class FeatureIntegrationTests(TestCase):
         self.assertFalse(waypoints[0]['is_latest'])
         self.assertTrue(waypoints[1]['is_latest'])
         self.assertAlmostEqual(waypoints[1]['lat'], 14.61082, places=4)
+
+        all_page = self.client.get('/spotted_criminals?status=All')
+        self.assertEqual(all_page.status_code, 200)
+        all_api = self.client.get('/api/detections_map?status=All')
+        self.assertEqual(all_api.status_code, 200)
+        self.assertEqual(len(all_api.json()['tracks']), 1)

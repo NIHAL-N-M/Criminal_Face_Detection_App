@@ -647,17 +647,26 @@ def spottedCriminals(request):
         return redirect(index)
     import json
     from .models import CriminalLastSpotted
-    qs = CriminalLastSpotted.objects.filter(status="Wanted").order_by('-created_at')
+
+    selected_status = request.GET.get('status', 'Wanted').strip()
+    if selected_status not in ('Wanted', 'Found', 'All'):
+        selected_status = 'Wanted'
+    db_status = '' if selected_status == 'All' else selected_status
+
+    qs = CriminalLastSpotted.objects.order_by('-created_at')
+    if db_status:
+        qs = qs.filter(status=db_status)
     total_active_alerts = qs.count()
     thiefs = list(qs[:250])
     for t in thiefs:
         t.map_url = _build_map_url(t.latitude, t.longitude)
         t.parsed_lat, t.parsed_lon = _parse_lat_lon(t.latitude, t.longitude)
 
-    tracks = _build_movement_tracks(status_filter="Wanted")
+    tracks = _build_movement_tracks(status_filter=db_status)
     return render(request, 'home/spotted_thiefs.html', {
         'thiefs': thiefs,
         'total_active_alerts': total_active_alerts,
+        'selected_status': selected_status,
         'tracks': tracks,
         'tracks_json': json.dumps(tracks),
     })
@@ -668,6 +677,8 @@ def detectionsMapApi(request):
     if not _require_login(request):
         return JsonResponse({'error': 'Unauthorized'}, status=401)
     status_filter = request.GET.get('status', 'Wanted').strip()
+    if status_filter == 'All':
+        status_filter = ''
     tracks = _build_movement_tracks(status_filter=status_filter)
     return JsonResponse({'success': True, 'tracks': tracks})
 
@@ -848,9 +859,20 @@ def detectImage(request):
     out_name = f"{base_name}_{int(time.time())}_annotated.jpg"
     out_path = os.path.join(results_dir, out_name)
 
+    latitude = str(request.POST.get('latitude') or '12.9716° N').strip()[:64]
+    longitude = str(request.POST.get('longitude') or '77.5946° E').strip()[:64]
+
     try:
         pil_image.save(out_path, format='JPEG')
         annotated_url = f"/media/results/{out_name}"
+        for m in face_results:
+            if m.get('matched') and m.get('is_wanted'):
+                _log_wanted_sighting(
+                    m,
+                    latitude=latitude,
+                    longitude=longitude,
+                    picture_override=f"media/results/{out_name}",
+                )
         request.session['last_scan_result'] = {
             'image_url': annotated_url,
             'total_faces': len(face_results),
@@ -894,6 +916,9 @@ def detectVideo(request):
         tolerance = max(0.35, min(0.70, tolerance))
     except (TypeError, ValueError):
         tolerance = 0.55
+
+    latitude = str(request.POST.get('latitude') or '12.9716° N').strip()[:64]
+    longitude = str(request.POST.get('longitude') or '77.5946° E').strip()[:64]
 
     known = _get_known_face_encodings()
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
@@ -951,7 +976,12 @@ def detectVideo(request):
                         }
                         seen_aadhars[aadhar] = entry
                         if m['is_wanted']:
-                            _log_wanted_sighting(m, picture_override=f"media/results/{snap_name}")
+                            _log_wanted_sighting(
+                                m,
+                                latitude=latitude,
+                                longitude=longitude,
+                                picture_override=f"media/results/{snap_name}",
+                            )
 
             frame_idx += frame_step
     finally:
@@ -1115,6 +1145,11 @@ def scanWebcamFrame(request):
                 if logged and saved_pic:
                     detections[idx]['snapshot_url'] = f"/{saved_pic}"
 
-        return JsonResponse({'success': True, 'detections': detections})
+        return JsonResponse({
+            'success': True,
+            'detections': detections,
+            'frame_width': pil_image.width,
+            'frame_height': pil_image.height,
+        })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)

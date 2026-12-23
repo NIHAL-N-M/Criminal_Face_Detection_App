@@ -93,6 +93,9 @@
                             <button type="button" class="btn btn-secondary btn-sm" onclick="captureSnapshot()">
                                 <i class="fa fa-camera mr-1"></i> Snapshot Frame
                             </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="promptManualGeo()" title="Set or override camera GPS coordinates">
+                                <i class="fa fa-map-marker mr-1"></i> Set GPS
+                            </button>
                         </div>
 
                         <div class="d-flex align-items-center flex-wrap" style="gap: 14px; font-size: 12px; color: var(--ksp-text-muted);">
@@ -204,8 +207,28 @@ function updateLiveGeoPosition(pos) {
 
 if (navigator.geolocation) {
     var geoOpts = { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 };
-    navigator.geolocation.getCurrentPosition(updateLiveGeoPosition, function() {}, geoOpts);
+    navigator.geolocation.getCurrentPosition(updateLiveGeoPosition, function() {
+        var geoEl = document.getElementById('hudGeoBadge');
+        if (geoEl && geoEl.textContent.indexOf('Default HQ') !== -1) {
+            geoEl.textContent = 'GEO: 12.9716° N, 77.5946° E (Default HQ • Click Set GPS)';
+        }
+    }, geoOpts);
     navigator.geolocation.watchPosition(updateLiveGeoPosition, function() {}, geoOpts);
+}
+
+function promptManualGeo() {
+    var input = prompt('Enter camera GPS coordinates (lat, lon):', currentLatitude + ', ' + currentLongitude);
+    if (!input) return;
+    var parts = input.split(',');
+    if (parts.length >= 2) {
+        currentLatitude = parts[0].trim();
+        currentLongitude = parts[1].trim();
+        var geoEl = document.getElementById('hudGeoBadge');
+        if (geoEl) {
+            geoEl.textContent = 'GEO: ' + currentLatitude + ', ' + currentLongitude + ' (Manual Pin)';
+            geoEl.style.color = '#38bdf8';
+        }
+    }
 }
 
 // Synthesize tactical police radar beep
@@ -317,7 +340,7 @@ async function scanCurrentFrame() {
 
         if (response.ok) {
             var data = await response.json();
-            renderDetections(data.detections || []);
+            renderDetections(data.detections || [], data.frame_width, data.frame_height);
         }
     } catch(err) {
         console.error("Frame scan error:", err);
@@ -327,12 +350,12 @@ async function scanCurrentFrame() {
 }
 
 // Draw futuristic tactical bounding boxes on overlay canvas
-function renderDetections(detections) {
+function renderDetections(detections, frameWidth, frameHeight) {
     overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
-    
-    // Scale factor between video size and canvas
-    var scaleX = overlayCanvas.width / (captureCanvas.width || 640);
-    var scaleY = overlayCanvas.height / (captureCanvas.height || 480);
+
+    // Scale factor between backend-processed image dimensions and overlay canvas
+    var scaleX = overlayCanvas.width / (frameWidth || captureCanvas.width || 640);
+    var scaleY = overlayCanvas.height / (frameHeight || captureCanvas.height || 480);
 
     var wantedDetected = false;
     var topWantedPerson = null;

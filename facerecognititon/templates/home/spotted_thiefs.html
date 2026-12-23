@@ -22,6 +22,9 @@
     .ksp-leaflet-popup .leaflet-popup-close-button {
         color: #94a3b8 !important;
     }
+    .dark-osm-tiles {
+        filter: invert(92%) hue-rotate(195deg) brightness(86%) contrast(94%);
+    }
     .waypoint-dot-label {
         display: flex;
         align-items: center;
@@ -91,8 +94,13 @@
                         </div>
 
                         <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                            <select id="statusFilterSelect" class="form-control form-control-sm" style="width: auto; min-width: 155px;" onchange="window.location.href='/spotted_criminals?status=' + encodeURIComponent(this.value)">
+                                <option value="Wanted" {% if selected_status == 'Wanted' %}selected{% endif %}>Wanted Only</option>
+                                <option value="Found" {% if selected_status == 'Found' %}selected{% endif %}>Apprehended</option>
+                                <option value="All" {% if selected_status == 'All' %}selected{% endif %}>All History</option>
+                            </select>
                             <select id="suspectTrackFilter" class="form-control form-control-sm" style="width: auto; min-width: 210px;" onchange="renderTracks()">
-                                <option value="ALL">All Wanted Suspects ({{ tracks|length }})</option>
+                                <option value="ALL">All Suspects ({{ tracks|length }})</option>
                                 {% for t in tracks %}
                                     <option value="{{ t.aadhar_no }}">{{ t.name }} ({{ t.total_waypoints }} loc{{ t.total_waypoints|pluralize }})</option>
                                 {% endfor %}
@@ -141,7 +149,7 @@
                             <small style="color: var(--ksp-text-muted);">AUTOMATED BIOMETRIC MATCHES FROM DEPLOYED CCTV &amp; OPTICAL NODES</small>
                         </div>
                         <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
-                            <a href="/export_detections?status=Wanted" class="btn btn-secondary btn-sm">
+                            <a href="/export_detections?status={{ selected_status|urlencode }}" class="btn btn-secondary btn-sm">
                                 <i class="fa fa-download mr-1"></i> Export CSV
                             </a>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
@@ -149,7 +157,7 @@
                             </button>
                             <span class="badge badge-danger px-3 py-2" style="font-family: var(--ksp-font-mono); font-size: 11px;">
                                 <span class="status-dot" style="background: #ef4444; box-shadow: 0 0 8px #ef4444;"></span>
-                                ACTIVE ALERTS: {{ total_active_alerts|default:thiefs|length }}
+                                ALERTS: {{ total_active_alerts|default:thiefs|length }}
                             </span>
                         </div>
                     </div>
@@ -220,12 +228,20 @@
                                             {{ thief.created_at|date:"Y-m-d H:i:s" }}
                                         </td>
                                         <td>
-                                            <span class="badge-wanted">WANTED TARGET</span>
+                                            {% if thief.status == 'Wanted' %}
+                                                <span class="badge-wanted">WANTED TARGET</span>
+                                            {% else %}
+                                                <span class="badge-found">APPREHENDED</span>
+                                            {% endif %}
                                         </td>
                                         <td>
-                                            <a href="{% url 'found_thief' thief_id=thief.pk %}" class="btn-success" title="Mark suspect as apprehended by patrol team">
-                                                <i class="fa fa-handcuffs mr-1"></i> Mark Apprehended
-                                            </a>
+                                            {% if thief.status == 'Wanted' %}
+                                                <a href="{% url 'found_thief' thief_id=thief.pk %}" class="btn-success" title="Mark suspect as apprehended by patrol team">
+                                                    <i class="fa fa-handcuffs mr-1"></i> Mark Apprehended
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted" style="font-size: 12px;">Case Resolved</span>
+                                            {% endif %}
                                         </td>
                                     </tr>
                                 {% empty %}
@@ -251,20 +267,13 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 var allTracks = {{ tracks_json|safe }};
+var currentStatusFilter = "{{ selected_status|default:'Wanted'|escapejs }}";
 
-var darkBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri',
-    maxNativeZoom: 16,
+var darkOsmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    className: 'dark-osm-tiles',
     maxZoom: 19
 });
-
-var darkLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Labels &copy; Esri',
-    maxNativeZoom: 16,
-    maxZoom: 19
-});
-
-var darkLayer = L.layerGroup([darkBase, darkLabels]);
 
 var streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri',
@@ -281,13 +290,13 @@ var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/se
 var map = L.map('detectionsMap', {
     center: [12.9716, 77.5946],
     zoom: 6,
-    layers: [darkLayer]
+    layers: [darkOsmLayer]
 });
 
 L.control.layers({
-    'Tactical Dark': darkLayer,
-    'Street Map': streetLayer,
-    'Satellite': satelliteLayer
+    'Dark Street Map': darkOsmLayer,
+    'Classic Street': streetLayer,
+    'Satellite Imagery': satelliteLayer
 }).addTo(map);
 
 var trackLayerGroup = L.layerGroup().addTo(map);
@@ -420,11 +429,16 @@ function fitMapBounds() {
 }
 
 function focusOnLocation(lat, lon, aadhar) {
+    var mapEl = document.getElementById('mapSection');
+    if (mapEl && mapEl.scrollIntoView) {
+        mapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     var filterEl = document.getElementById('suspectTrackFilter');
     if (filterEl && aadhar && filterEl.value !== 'ALL' && filterEl.value !== aadhar) {
         filterEl.value = aadhar;
         renderTracks();
     }
+    map.invalidateSize();
     map.flyTo([lat, lon], 16, { duration: 0.8 });
     setTimeout(function() {
         var match = allMarkers.find(function(m) {
@@ -438,7 +452,7 @@ function focusOnLocation(lat, lon, aadhar) {
 
 async function refreshMapTracks() {
     try {
-        var resp = await fetch('/api/detections_map?status=Wanted');
+        var resp = await fetch('/api/detections_map?status=' + encodeURIComponent(currentStatusFilter));
         if (!resp.ok) return;
         var data = await resp.json();
         if (data.success && Array.isArray(data.tracks)) {
@@ -446,7 +460,7 @@ async function refreshMapTracks() {
             var filterEl = document.getElementById('suspectTrackFilter');
             var prev = filterEl ? filterEl.value : 'ALL';
             if (filterEl) {
-                filterEl.innerHTML = `<option value="ALL">All Wanted Suspects (${allTracks.length})</option>`;
+                filterEl.innerHTML = `<option value="ALL">All Suspects (${allTracks.length})</option>`;
                 allTracks.forEach(function(t) {
                     var opt = document.createElement('option');
                     opt.value = t.aadhar_no;
@@ -465,6 +479,7 @@ async function refreshMapTracks() {
 
 document.addEventListener('DOMContentLoaded', function() {
     renderTracks();
+    setTimeout(function() { map.invalidateSize(); }, 200);
 });
 </script>
 {% endblock js_content %}

@@ -296,6 +296,8 @@
             </div>
             <form method="post" action="/detectImage" enctype="multipart/form-data">
                 {% csrf_token %}
+                <input type="hidden" name="latitude" class="geo-lat-input" value="">
+                <input type="hidden" name="longitude" class="geo-lon-input" value="">
                 <div class="modal-body">
                     <div class="text-center p-4 mb-3" style="border: 2px dashed var(--ksp-border); border-radius: 10px; background: rgba(7, 14, 29, 0.85);">
                         <i class="fa fa-cloud-upload text-primary mb-3" style="font-size: 42px;"></i>
@@ -344,6 +346,8 @@
             </div>
             <form method="post" action="/detectVideo" enctype="multipart/form-data">
                 {% csrf_token %}
+                <input type="hidden" name="latitude" class="geo-lat-input" value="">
+                <input type="hidden" name="longitude" class="geo-lon-input" value="">
                 <div class="modal-body">
                     <div class="text-center p-4 mb-3" style="border: 2px dashed var(--ksp-border); border-radius: 10px; background: rgba(7, 14, 29, 0.85);">
                         <i class="fa fa-video-camera text-primary mb-3" style="font-size: 42px;"></i>
@@ -372,4 +376,14 @@
         </div>
     </div>
 </div>
+<script>
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        var lat = pos.coords.latitude.toFixed(6);
+        var lon = pos.coords.longitude.toFixed(6);
+        document.querySelectorAll('.geo-lat-input').forEach(function(el) { el.value = lat; });
+        document.querySelectorAll('.geo-lon-input').forEach(function(el) { el.value = lon; });
+    }, function() {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+}
+</script>
 {% endblock %}
