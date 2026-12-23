@@ -1,54 +1,102 @@
 {% extends "layout/base.html" %}
+{% load static %}
+
+{% block page_title %}
+<i class="fa fa-users text-primary mr-2"></i>
+<span>Authorized Police Officers Directory</span>
+<span class="ksp-badge-ksp">VCSB-PERSONNEL</span>
+{% endblock page_title %}
+
 {% block main_content %}
-    {% load static %}
-    <div class="main-content-inner">
-        <div class="row">
+<div class="main-content-inner">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    
+                    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                        <div>
+                            <h4 class="m-0 text-white font-weight-bold">
+                                <i class="fa fa-id-badge text-primary mr-2"></i>
+                                Provisioned System Officers & Analysts
+                            </h4>
+                            <small style="color: var(--ksp-text-muted);">VANGUARD SECURITY BUREAU IT & CYBER DIRECTORATE ACCESS LIST</small>
+                        </div>
+                        <div>
+                            <a href="/add_user" class="btn btn-primary">
+                                <i class="fa fa-user-plus mr-1"></i> ADD AUTHORIZED OFFICER
+                            </a>
+                        </div>
+                    </div>
 
-            <div class="col-12 mt-5">
-                <div class="card">
-                    <div class="card-body">
-                        <h4 class="header-title">View Users</h4>
-                        {% if messages %}
-                            <div class="span12">
-                                {% for message in messages %}
-                                    <div class="alert alert-success">
-                                        {{ message|safe }}
-                                    </div>
-                                {% endfor %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="fa fa-check-circle mr-2"></i> {{ message|safe }}
+                                <button type="button" class="close text-white" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
                             </div>
-                        {% endif %}
-                        <div class="data-tables datatable-dark">
-                            <table id="dataTable3" class="text-center">
-                                <thead class="text-capitalize">
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="data-tables datatable-dark table-responsive">
+                        <table id="dataTable3" class="table table-hover text-center">
+                            <thead>
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Surname</th>
-                                    <th>Police ID</th>
-
-                                    <th>Joined Date</th>
+                                    <th>Officer Name</th>
+                                    <th>Station Badge / Surname</th>
+                                    <th>Service ID / Police Email</th>
+                                    <th>Provisioning Date</th>
+                                    <th>Clearance Status</th>
+                                    <th>Access Control</th>
                                 </tr>
-                                </thead>
-                                <tbody>
-                                {% for user in users %}
+                            </thead>
+                            <tbody>
+                                {% for u in users %}
                                     <tr>
-                                        <td>{{ user.first_name }}</td>
-                                        <td>{{ user.last_name }}</td>
-                                        <td>{{ user.email }}</td>
-                                        <td>{{ user.created_at }}</td>
-
+                                        <td class="font-weight-bold text-left text-white" style="font-size: 14px;">
+                                            <i class="fa fa-user-circle text-primary mr-2"></i> {{ u.first_name }}
+                                        </td>
+                                        <td class="text-left text-white">
+                                            {{ u.last_name }}
+                                        </td>
+                                        <td class="aadhar-mono text-left">
+                                            {{ u.email }}
+                                        </td>
+                                        <td style="font-family: var(--ksp-font-mono); font-size: 12px; color: var(--ksp-text-muted);">
+                                            {{ u.created_at|date:"Y-m-d H:i" }}
+                                        </td>
+                                        <td>
+                                            <span class="badge-found">AUTHORIZED</span>
+                                        </td>
+                                        <td>
+                                            {% if u.pk != current_user_id and u.email != 'jnnce@gmail.com' %}
+                                                <form method="post" action="{% url 'delete_user' user_id=u.pk %}" style="display:inline;" onsubmit="return confirm('Revoke officer access for {{ u.email|escapejs }}?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        <i class="fa fa-ban mr-1"></i> Revoke
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span style="font-size: 11px; color: var(--ksp-text-dim); font-family: var(--ksp-font-mono);">PROTECTED</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5" style="color: var(--ksp-text-dim);">
+                                            No officer profiles registered.
                                         </td>
                                     </tr>
                                 {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+                            </tbody>
+                        </table>
                     </div>
+
                 </div>
             </div>
-            <!-- Dark table end -->
         </div>
     </div>
-{% endblock %}
-{% block js_content %}
-    <script src="{% static  'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
+</div>
 {% endblock %}

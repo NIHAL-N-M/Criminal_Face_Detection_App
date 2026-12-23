@@ -1,84 +1,376 @@
 {% extends "layout/base.html" %}
+{% load static %}
+
+{% block page_title %}
+<i class="fa fa-crosshairs text-primary mr-2"></i>
+<span>Biometric Identification Command Console</span>
+<span class="ksp-badge-ksp">VCSB-SURVEILLANCE</span>
+<span class="ksp-badge-ksp" style="color: var(--ksp-cyan-light); border-color: rgba(6, 182, 212, 0.4);">FRAUDLENS TECHNOLOGIES LLP</span>
+{% endblock page_title %}
+
 {% block main_content %}
-    {% load static %}
 <div class="main-content-inner">
-                <div class="card-area">
-                    {% if messages %}
-                        <div class="span12">
-                            {% for message in messages %}
-                                <div class="alert alert-success">
-                                    {{ message|safe }}
+    
+    <!-- System Alerts -->
+    {% if messages %}
+        <div class="row">
+            <div class="col-12">
+                {% for message in messages %}
+                    <div class="alert alert-{% if 'error' in message.tags or 'Failed' in message.message %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+                        <i class="fa {% if 'error' in message.tags or 'Failed' in message.message %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %} mr-2"></i>
+                        {{ message|safe }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="color: inherit;">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Telemetry Metric Ribbon -->
+    <div class="ksp-stat-grid">
+        <div class="ksp-stat-card">
+            <div class="ksp-stat-icon-box ksp-stat-icon-blue">
+                <i class="fa fa-database"></i>
+            </div>
+            <div>
+                <div class="ksp-stat-label">Registered Dossiers</div>
+                <div class="ksp-stat-val">{{ total_criminals|default:"0" }}</div>
+                <div class="ksp-stat-tag"><i class="fa fa-check-circle mr-1"></i>{{ cleared_criminals|default:"0" }} Cleared / Found</div>
+            </div>
+        </div>
+
+        <div class="ksp-stat-card">
+            <div class="ksp-stat-icon-box ksp-stat-icon-red">
+                <i class="fa fa-bullhorn"></i>
+            </div>
+            <div>
+                <div class="ksp-stat-label">Wanted Targets</div>
+                <div class="ksp-stat-val" style="color: #f87171;">{{ wanted_criminals|default:"0" }}</div>
+                <div class="ksp-stat-tag" style="color: #f87171;"><i class="fa fa-dot-circle-o mr-1"></i>Active Red Alerts</div>
+            </div>
+        </div>
+
+        <div class="ksp-stat-card">
+            <div class="ksp-stat-icon-box ksp-stat-icon-gold">
+                <i class="fa fa-crosshairs"></i>
+            </div>
+            <div>
+                <div class="ksp-stat-label">Surveillance Alerts</div>
+                <div class="ksp-stat-val">{{ active_detections|default:"0" }}</div>
+                <div class="ksp-stat-tag" style="color: var(--ksp-gold-bright);"><i class="fa fa-bolt mr-1"></i>ResNet 128-D Match Log</div>
+            </div>
+        </div>
+
+        <div class="ksp-stat-card">
+            <div class="ksp-stat-icon-box ksp-stat-icon-cyan">
+                <i class="fa fa-user-secret"></i>
+            </div>
+            <div>
+                <div class="ksp-stat-label">Authorized Officers</div>
+                <div class="ksp-stat-val" style="color: var(--ksp-cyan-light);">{{ total_officers|default:"1" }}</div>
+                <div class="ksp-stat-tag"><i class="fa fa-circle mr-1"></i>VCSB-HQ Node Online</div>
+            </div>
+        </div>
+    </div>
+
+    {% if last_scan_result %}
+    <!-- Inline Forensic Photo Scan Result -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="border-color: var(--ksp-border-accent) !important;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--ksp-border-subtle) !important;">
+                        <h5 class="m-0 text-white font-weight-bold">
+                            <i class="fa fa-check-circle text-success mr-2"></i>
+                            Biometric Photo Match Result
+                        </h5>
+                        <span class="ksp-badge-ksp">FACES: {{ last_scan_result.total_faces }} • MATCHED: {{ last_scan_result.matched_count }}</span>
+                    </div>
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center mb-3 mb-md-0">
+                            <img src="{{ last_scan_result.image_url }}" alt="Annotated Biometric Result" class="img-fluid" style="max-height: 360px; border-radius: 10px; border: 2px solid var(--ksp-border-accent); box-shadow: 0 8px 25px rgba(0,0,0,0.6);">
+                            <div class="mt-2">
+                                <a href="{{ last_scan_result.image_url }}" download class="btn btn-secondary btn-sm">
+                                    <i class="fa fa-download mr-1"></i> Download Annotated Capture
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {% for m in last_scan_result.matches %}
+                                <div class="p-3 mb-2" style="background: rgba(10, 18, 36, 0.75); border: 1px solid {% if m.is_wanted %}rgba(239,68,68,0.6){% elif m.matched %}rgba(16,185,129,0.5){% else %}var(--ksp-border-subtle){% endif %}; border-radius: 8px;">
+                                    {% if m.matched %}
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong class="text-white">{{ m.name }}</strong>
+                                            {% if m.is_wanted %}
+                                                <span class="badge-wanted">WANTED</span>
+                                            {% else %}
+                                                <span class="badge-found">{{ m.status|upper }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div style="font-size: 12px; font-family: var(--ksp-font-mono); color: var(--ksp-cyan-light); margin-top: 4px;">
+                                            UID: {{ m.aadhar_no }} • Confidence: {{ m.confidence }}%
+                                        </div>
+                                        <div style="font-size: 12px; color: var(--ksp-text-muted); margin-top: 2px;">
+                                            <i class="fa fa-map-marker mr-1"></i> {{ m.address }}
+                                        </div>
+                                    {% else %}
+                                        <strong style="color: var(--ksp-cyan-light);">Unregistered Face</strong>
+                                        <div style="font-size: 12px; color: var(--ksp-text-muted);">No match within tolerance ({{ last_scan_result.tolerance }})</div>
+                                    {% endif %}
                                 </div>
+                            {% empty %}
+                                <div class="text-muted">No faces detected in the uploaded image.</div>
                             {% endfor %}
                         </div>
-                    {% endif %}
-                    <div class="row">
-                        <div class="col-lg-2 col-md-6 mt-5"></div>
-                        <div class="col-lg-4 col-md-6 mt-5">
-                            <div class="card card-bordered">
-                                <img class="card-img-top img-fluid" src="{% static  'assets/images/card/camera.jpg' %}" alt="image" height = 100px >
-                                <div class="card-body">
-                                    <h5 class="title">Upload a photo</h5>
-                                    <p class="card-text">Upload a picture for our system to detect if it's a criminal.</p>
-
-                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalLong">Upload Picture</button>
-                                    <div class="modal fade" id="exampleModalLong">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Upload Picture</h5>
-
-                                            </div>
-                                            <form method="post" action="/detectImage" enctype="multipart/form-data">
-                                                {% csrf_token %}
-                                            <div class="modal-body">
-                                                <input type="file" name="image" required>
-                                            </div>
-
-                                            <div class="modal-footer">
-                                                <a  type="button" class="btn btn-secondary" data-dismiss="modal">Close</a>
-                                                <button type="submit" class="btn btn-primary">Process</button>
-                                            </div>
-                                                </form>
-                                        </div>
-                                    </div>
-                                </div>
-                                </div>
-                            </div>
-                        </div>
-              
-
-
-                        <div class="col-lg-4 col-md-6 mt-5">
-                            <div class="card card-bordered">
-                                <img class="card-img-top img-fluid" src="{% static  'assets/images/card/webcam.jpg' %}" alt="image" height = 100px>
-                                <div class="card-body">
-                                    <h5 class="title">Use Webcam Instead.</h5>
-                                    <p class="card-text">Webcam is used to model CCTV cameras in this case.
-                                    </p>
-                                    <a href="/detectWithWebcam" class="btn btn-primary">Open Webcam</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4 col-md-6 mt-5">
-                            <div class="card card-bordered border-danger">
-                                <div class="card-body">
-                                    <h5 class="title text-danger">Admin: Clear Database</h5>
-                                    <p class="card-text">Deletes all criminals and last spotted records and media files.</p>
-                                    <form method="post" action="/clear_db" onsubmit="return confirm('This will delete ALL criminal records and media. Continue?');">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn btn-danger">Clear Database</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-2 col-md-6 mt-5">
+                    </div>
                 </div>
             </div>
         </div>
-{% endblock %}
-{% block js_content %}
-    <script src="{% static  'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
+    </div>
+    {% endif %}
+
+    {% if last_video_result %}
+    <!-- Inline CCTV Video Scan Result -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="border-color: var(--ksp-border-accent) !important;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--ksp-border-subtle) !important;">
+                        <h5 class="m-0 text-white font-weight-bold">
+                            <i class="fa fa-film text-primary mr-2"></i>
+                            CCTV Video Analysis Report ({{ last_video_result.filename }})
+                        </h5>
+                        <span class="ksp-badge-ksp">FRAMES SCANNED: {{ last_video_result.frames_scanned }} • SUSPECTS: {{ last_video_result.sightings|length }}</span>
+                    </div>
+                    {% if last_video_result.sightings %}
+                        <div class="row">
+                            {% for s in last_video_result.sightings %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="p-3 h-100" style="background: rgba(10, 18, 36, 0.75); border: 1px solid {% if s.is_wanted %}rgba(239,68,68,0.6){% else %}var(--ksp-border-subtle){% endif %}; border-radius: 8px;">
+                                        <img src="{{ s.snapshot_url }}" alt="{{ s.name }}" class="img-fluid mb-2" style="border-radius: 6px; max-height: 170px; width: 100%; object-fit: cover;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong class="text-white">{{ s.name }}</strong>
+                                            {% if s.is_wanted %}
+                                                <span class="badge-wanted">WANTED</span>
+                                            {% else %}
+                                                <span class="badge-found">{{ s.status|upper }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div style="font-size: 11.5px; font-family: var(--ksp-font-mono); color: var(--ksp-cyan-light); margin-top: 4px;">
+                                            Time: {{ s.timestamp }} • Confidence: {{ s.confidence }}%
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div style="color: var(--ksp-text-muted); font-size: 13px;">
+                            No registered suspects matched across {{ last_video_result.frames_scanned }} sampled video frame(s).
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Core Tactical Operations -->
+    <div class="row">
+        
+        <!-- Module 1: Forensic Photo Recognition -->
+        <div class="col-lg-6 col-md-12 mb-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="ksp-stat-icon-box ksp-stat-icon-blue mr-3" style="width: 40px; height: 40px; font-size: 16px;">
+                                <i class="fa fa-file-image-o"></i>
+                            </div>
+                            <div>
+                                <h5 class="m-0 font-weight-bold text-white">Forensic Biometric Analysis</h5>
+                                <small style="color: var(--ksp-text-muted); font-family: var(--ksp-font-mono);">SOURCE: STATIC PHOTO / CCTV STILL</small>
+                            </div>
+                        </div>
+                        <span class="badge" style="background: rgba(37,99,235,0.2); color: #60a5fa; border: 1px solid rgba(37,99,235,0.4); font-family: var(--ksp-font-mono);">MODE 01</span>
+                    </div>
+
+                    <div style="background: rgba(10, 18, 36, 0.6); border: 1px solid var(--ksp-border-subtle); border-radius: 8px; padding: 18px; margin-bottom: 20px; flex: 1;">
+                        <p style="color: var(--ksp-text-muted); font-size: 13px; line-height: 1.6; margin-bottom: 12px;">
+                            Extract 128-dimensional facial landmark vectors from uploaded surveillance captures or suspect portraits, matching against the registered Central Biometric Registry database with automated distance thresholding.
+                        </p>
+                        <div class="d-flex align-items-center" style="font-size: 12px; color: var(--ksp-cyan-light); font-family: var(--ksp-font-mono);">
+                            <i class="fa fa-info-circle mr-2"></i> Supported formats: JPEG, PNG, HEIC (Max 25MB)
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column" style="gap: 8px;">
+                        <button type="button" class="btn btn-primary btn-block py-2" data-toggle="modal" data-target="#uploadModal">
+                            <i class="fa fa-upload mr-2"></i> INITIATE BIOMETRIC PHOTO SCAN
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-block py-2" data-toggle="modal" data-target="#uploadVideoModal">
+                            <i class="fa fa-film mr-2"></i> SCAN RECORDED CCTV VIDEO CLIP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module 2: Live Optical Surveillance -->
+        <div class="col-lg-6 col-md-12 mb-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="ksp-stat-icon-box ksp-stat-icon-cyan mr-3" style="width: 40px; height: 40px; font-size: 16px;">
+                                <i class="fa fa-video-camera"></i>
+                            </div>
+                            <div>
+                                <h5 class="m-0 font-weight-bold text-white">Live CCTV Surveillance Feed</h5>
+                                <small style="color: var(--ksp-text-muted); font-family: var(--ksp-font-mono);">SOURCE: OPTICAL CAMERA NODE</small>
+                            </div>
+                        </div>
+                        <span class="badge" style="background: rgba(6,182,212,0.2); color: var(--ksp-cyan-light); border: 1px solid rgba(6,182,212,0.4); font-family: var(--ksp-font-mono);">MODE 02</span>
+                    </div>
+
+                    <div style="background: rgba(10, 18, 36, 0.6); border: 1px solid var(--ksp-border-subtle); border-radius: 8px; padding: 18px; margin-bottom: 20px; flex: 1;">
+                        <p style="color: var(--ksp-text-muted); font-size: 13px; line-height: 1.6; margin-bottom: 12px;">
+                            Activates hardware optical sensors with real-time Haar-cascade face segmentation and neural feature verification. Simulates live checkpoint, transit hub, and intersection CCTV nodes.
+                        </p>
+                        <div class="d-flex align-items-center" style="font-size: 12px; color: var(--ksp-gold-bright); font-family: var(--ksp-font-mono);">
+                            <i class="fa fa-shield mr-2"></i> Instant Alert on Wanted Suspect Match
+                        </div>
+                    </div>
+
+                    <a href="/live_surveillance" class="btn btn-primary btn-block py-2" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;">
+                        <i class="fa fa-camera mr-2"></i> INITIALIZE LIVE SURVEILLANCE NODE
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Administrative Maintenance Section -->
+    <div class="row mt-2">
+        <div class="col-12">
+            <div class="card" style="border-color: rgba(239, 68, 68, 0.3) !important;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap">
+                        <div class="d-flex align-items-center mb-2 mb-md-0">
+                            <div class="ksp-stat-icon-box ksp-stat-icon-red mr-3" style="width: 36px; height: 36px; font-size: 15px;">
+                                <i class="fa fa-lock"></i>
+                            </div>
+                            <div>
+                                <h6 class="m-0 text-white font-weight-bold">System Maintenance & Database Sanitization</h6>
+                                <small style="color: var(--ksp-text-muted);">Restricted to Authorized Admin Officers (CID Control Division)</small>
+                            </div>
+                        </div>
+
+                        <form method="post" action="/clear_db" onsubmit="return confirm('CRITICAL ACTION: This will permanently purge all biometric records, criminal dossiers, and surveillance detection logs. Are you sure you wish to proceed?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fa fa-trash-o mr-1"></i> PURGE & RESET DATABASE
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- High-Tech Biometric Photo Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center">
+                    <i class="fa fa-fingerprint text-primary mr-2" style="font-size: 20px;"></i>
+                    <h5 class="modal-title">Biometric Evidence Upload</h5>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.8;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="/detectImage" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="text-center p-4 mb-3" style="border: 2px dashed var(--ksp-border); border-radius: 10px; background: rgba(10, 18, 36, 0.7);">
+                        <i class="fa fa-cloud-upload text-primary mb-3" style="font-size: 42px;"></i>
+                        <h6 class="text-white mb-2">Select Suspect Image or Evidence File</h6>
+                        <p style="font-size: 12px; color: var(--ksp-text-muted); margin-bottom: 16px;">
+                            Ensure clear facial visibility and adequate illumination for optimal landmark extraction.
+                        </p>
+                        <input type="file" name="image" class="form-control" required accept="image/*" id="evidenceFile">
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label style="font-size: 12px; color: var(--ksp-text-muted);">
+                            Match Tolerance: <strong class="text-white" id="photoTolVal">0.55</strong> (Lower = Stricter)
+                        </label>
+                        <input type="range" name="tolerance" min="0.40" max="0.65" step="0.01" value="0.55" class="form-control-range" oninput="document.getElementById('photoTolVal').textContent=this.value">
+                    </div>
+
+                    <div style="font-size: 11px; color: var(--ksp-text-muted); font-family: var(--ksp-font-mono);">
+                        NODE: VCSB-HQ-ANALYTICS • RESULT SAVED TO /media/results
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-search mr-1"></i> EXECUTE RECOGNITION MATCH
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CCTV Video Clip Scan Modal -->
+<div class="modal fade" id="uploadVideoModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center">
+                    <i class="fa fa-film text-primary mr-2" style="font-size: 20px;"></i>
+                    <h5 class="modal-title">CCTV Video Footage Analysis</h5>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.8;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="/detectVideo" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="text-center p-4 mb-3" style="border: 2px dashed var(--ksp-border); border-radius: 10px; background: rgba(10, 18, 36, 0.7);">
+                        <i class="fa fa-video-camera text-primary mb-3" style="font-size: 42px;"></i>
+                        <h6 class="text-white mb-2">Select Recorded CCTV Clip (MP4 / MOV / AVI)</h6>
+                        <p style="font-size: 12px; color: var(--ksp-text-muted); margin-bottom: 16px;">
+                            Samples 1 frame per second (up to 60s), highlights matched suspects, and logs wanted sightings.
+                        </p>
+                        <input type="file" name="video" class="form-control" required accept="video/*">
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label style="font-size: 12px; color: var(--ksp-text-muted);">
+                            Match Tolerance: <strong class="text-white" id="videoTolVal">0.55</strong> (Lower = Stricter)
+                        </label>
+                        <input type="range" name="tolerance" min="0.40" max="0.65" step="0.01" value="0.55" class="form-control-range" oninput="document.getElementById('videoTolVal').textContent=this.value">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-play mr-1"></i> ANALYZE VIDEO FOOTAGE
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}

@@ -23,5 +23,10 @@ urlpatterns = [
     path('', include("facerecognititon.urls"))
 ]
 
-# Serve media files (needed on Render; backed by persistent disk)
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+from django.views.static import serve
+from django.urls import re_path
+
+# Serve media files (works reliably in all environments)
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+]

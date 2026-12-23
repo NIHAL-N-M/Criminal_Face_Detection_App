@@ -1,67 +1,74 @@
 {% extends "layout/base.html" %}
-{% block main_content %}
-    {% load static %}
-    <!-- page title area end -->
-    <div class="main-content-inner">
-        <div class="row">
-            <div class="col-lg-10 col-ml-12">
-                <div class="row">
-                    <!-- Textual inputs start -->
-                    <div class="col-12 mt-5">
-                        <div class="card">
-                            <div class="card-body">
-                                <h4 class="header-title">Add System User</h4>
-                                {% if messages %}
-                                    <div class="span12">
-                                        {% for message in messages %}
-                                            <div class="alert alert-danger">
-                                                {{ message|safe }}
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                                <br/>
-                                <form method="post" action="/save_user">
-                                     {% csrf_token %}
-                                    <div class="form-group">
-                                        <label for="example-text-input" class="col-form-label">Name</label>
-                                        <input class="form-control" name="first_name" type="text" id="example-text-input"
-                                               required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="example-search-input" class="col-form-label">Surname</label>
-                                        <input class="form-control" type="text" name="last_name" id="example-search-input"
-                                               required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="example-email-input" class="col-form-label">Police ID</label>
-                                        <input class="form-control" type="text" name="email"
-                                               id="example-email-input" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="inputPassword" class="">Password</label>
-                                        <input type="password" class="form-control" id="inputPassword" name="password"
-                                               required>
-                                    </div>
-                                    <div class="form-group">
-                                        <button type="submit" class="btn btn-primary">Submit</button>
-                                    </div>
-                                </form>
+{% load static %}
 
+{% block page_title %}
+<i class="fa fa-user-secret text-primary mr-2"></i>
+<span>Authorize Police Personnel</span>
+<span class="ksp-badge-ksp">VCSB-ADMIN</span>
+{% endblock page_title %}
+
+{% block main_content %}
+<div class="main-content-inner">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card">
+                <div class="card-body">
+                    
+                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3" style="border-color: var(--ksp-border-subtle) !important;">
+                        <div>
+                            <h4 class="m-0 text-white font-weight-bold">
+                                <i class="fa fa-id-badge text-primary mr-2"></i>
+                                Register Authorized Police Officer
+                            </h4>
+                            <small style="color: var(--ksp-text-muted);">CREDENTIAL PROVISIONING FOR VANGUARD SECURITY BIOMETRIC CONSOLE</small>
+                        </div>
+                        <span class="ksp-badge-ksp">SECURITY LEVEL 3</span>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger">
+                                <i class="fa fa-exclamation-circle mr-2"></i> {{ message|safe }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" action="/save_user">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="firstName"><i class="fa fa-user mr-1 text-primary"></i> First Name / Officer Rank</label>
+                                <input class="form-control" name="first_name" type="text" id="firstName" placeholder="e.g. Inspector Suresh" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="lastName"><i class="fa fa-user mr-1 text-primary"></i> Surname / Station Badge</label>
+                                <input class="form-control" type="text" name="last_name" id="lastName" placeholder="e.g. Gowda" required>
                             </div>
                         </div>
-                    </div>
-                    <!-- Textual inputs end -->
+
+                        <div class="form-group">
+                            <label for="policeEmail"><i class="fa fa-envelope mr-1 text-primary"></i> Official Police Email / Service ID</label>
+                            <input class="form-control" type="email" name="email" id="policeEmail" placeholder="officer@vcsb.example" required>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="inputPassword"><i class="fa fa-lock mr-1 text-primary"></i> Security Passcode</label>
+                            <input type="password" class="form-control" id="inputPassword" name="password" placeholder="Minimum 8 characters" required>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between pt-3 border-top" style="border-color: var(--ksp-border-subtle) !important;">
+                            <a href="/view_users" class="btn btn-secondary">
+                                <i class="fa fa-arrow-left mr-1"></i> Officer Directory
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa fa-check mr-1"></i> PROVISION OFFICER CREDENTIALS
+                            </button>
+                        </div>
+                    </form>
 
                 </div>
             </div>
-
-
         </div>
     </div>
-    </div>
-    <!-- main content area end -->
-{% endblock %}
-{% block js_content %}
-    <script src="{% static  'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
+</div>
 {% endblock %}

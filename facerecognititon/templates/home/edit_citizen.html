@@ -1,0 +1,114 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block page_title %}
+<i class="fa fa-edit text-primary mr-2"></i>
+<span>Edit Criminal Dossier</span>
+<span class="ksp-badge-ksp">VCSB-REGISTRY</span>
+{% endblock page_title %}
+
+{% block main_content %}
+<div class="main-content-inner">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3" style="border-color: var(--ksp-border-subtle) !important;">
+                        <div>
+                            <h4 class="m-0 text-white font-weight-bold">
+                                <i class="fa fa-id-card-o text-primary mr-2"></i>
+                                Update Suspect Biometric Dossier
+                            </h4>
+                            <small style="color: var(--ksp-text-muted);">MODIFY SUSPECT METADATA, STATUS, OR BIOMETRIC PHOTO</small>
+                        </div>
+                        <span class="ksp-badge-ksp">DOSSIER #{{ citizen.pk }}</span>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger">
+                                <i class="fa fa-exclamation-circle mr-2"></i> {{ message|safe }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" action="{% url 'edit_citizen' citizen_id=citizen.pk %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="nameInput"><i class="fa fa-user mr-1 text-primary"></i> Full Legal Name & Known Aliases</label>
+                                <input class="form-control" type="text" name="name" id="nameInput" value="{{ citizen.name }}" required>
+                            </div>
+
+                            <div class="col-md-6 form-group">
+                                <label for="aadharInput"><i class="fa fa-id-badge mr-1 text-primary"></i> Aadhar Number / National UID</label>
+                                <input class="form-control aadhar-mono" type="text" name="aadhar_no" id="aadharInput" value="{{ citizen.aadhar_no }}" maxlength="16" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-8 form-group">
+                                <label for="addressInput"><i class="fa fa-map-marker mr-1 text-primary"></i> Last Known Address & Police Station Jurisdiction</label>
+                                <input class="form-control" type="text" name="address" id="addressInput" value="{{ citizen.address }}" required>
+                            </div>
+
+                            <div class="col-md-4 form-group">
+                                <label for="statusSelect"><i class="fa fa-flag mr-1 text-primary"></i> Tracking Status</label>
+                                <select class="form-control" name="status" id="statusSelect">
+                                    <option value="Free" {% if citizen.status == 'Free' %}selected{% endif %}>Cleared / Free</option>
+                                    <option value="Wanted" {% if citizen.status == 'Wanted' %}selected{% endif %}>Wanted</option>
+                                    <option value="Found" {% if citizen.status == 'Found' %}selected{% endif %}>Apprehended / Found</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label><i class="fa fa-camera mr-1 text-primary"></i> Frontal Mugshot / Facial Evidence (optional replacement)</label>
+                            <div class="p-3 text-center" style="background: rgba(10, 18, 36, 0.7); border: 2px dashed var(--ksp-border); border-radius: 8px;">
+                                <div id="previewContainer" class="mb-3">
+                                    {% if citizen.picture %}
+                                        <img id="imagePreview" src="/{{ citizen.picture }}" alt="{{ citizen.name }}" style="max-height: 180px; border-radius: 8px; border: 2px solid var(--ksp-cyan-light); box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                                    {% else %}
+                                        <img id="imagePreview" src="#" alt="Mugshot Preview" style="display: none; max-height: 180px; border-radius: 8px; border: 2px solid var(--ksp-cyan-light);">
+                                    {% endif %}
+                                </div>
+                                <input class="form-control" type="file" name="image" id="mugshotInput" accept="image/*" onchange="previewMugshot(event)">
+                                <small style="color: var(--ksp-text-muted); display: block; margin-top: 8px;">
+                                    Leave blank to keep the existing registered photograph.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between pt-3 border-top" style="border-color: var(--ksp-border-subtle) !important;">
+                            <a href="/view_citizens" class="btn btn-secondary">
+                                <i class="fa fa-arrow-left mr-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa fa-save mr-1"></i> SAVE DOSSIER CHANGES
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewMugshot(event) {
+    var input = event.target;
+    var imagePreview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            imagePreview.src = e.target.result;
+            imagePreview.style.display = 'inline-block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

@@ -2,7 +2,6 @@ __pycache__
 *.pyc
 *.pyo
 *.pyd
-.Python
 *.so
 *.egg
 *.egg-info
@@ -12,6 +11,7 @@ build
 .gitignore
 .env
 .venv
+.venv38
 env/
 venv/
 ENV/
@@ -23,8 +23,5 @@ media/
 staticfiles/
 .DS_Store
 *.md
-screenshots/
-start_server.sh
-start_server_conda.sh
-runserver_*.log
-
+*.pdf
+*.pptx

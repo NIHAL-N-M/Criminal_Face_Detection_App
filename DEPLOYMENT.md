@@ -1,5 +1,7 @@
 # Deployment Guide
 
+**A Product of FraudLens Technologies LLP**
+
 This guide will help you deploy the Criminal Recognition System to production.
 
 ## Prerequisites
@@ -109,8 +111,8 @@ Render is configured with `render.yaml` for easy deployment.
    - Use the superuser credentials you created
 
 3. **Default Login Credentials** (from README):
-   - Email: `gayatri@gmail.com`
-   - Password: `gayatri`
+   - Email: `jnnce@gmail.com`
+   - Password: `admin123`
    - Note: You may need to create this user first or use the admin panel
 
 ## Troubleshooting

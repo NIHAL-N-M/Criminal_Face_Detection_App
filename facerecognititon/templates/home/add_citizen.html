@@ -1,68 +1,106 @@
 {% extends "layout/base.html" %}
+{% load static %}
+
+{% block page_title %}
+<i class="fa fa-user-plus text-primary mr-2"></i>
+<span>Register Criminal Dossier</span>
+<span class="ksp-badge-ksp">VCSB-REGISTRY</span>
+{% endblock page_title %}
+
 {% block main_content %}
-    {% load static %}
-    <!-- page title area end -->
-    <div class="main-content-inner">
-        <div class="row">
-            <div class="col-lg-10 col-ml-12">
-                <div class="row">
-                    <!-- Textual inputs start -->
-                    <div class="col-12 mt-5">
-                        <div class="card">
-                            <div class="card-body">
-                                <h4 class="header-title">Add Citizen</h4>
-                                {% if messages %}
-                                    <div class="span12">
-                                        {% for message in messages %}
-                                            <div class="alert alert-danger">
-                                                {{ message|safe }}
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                                <br/>
-                                <form method="post" action="/save_citizen" enctype="multipart/form-data">
-                                    {% csrf_token %}
-                                    <div class="form-group">
-                                        <label for="example-text-input" class="col-form-label">Name</label>
-                                        <input class="form-control" type="text" name="name" id="example-text-input"
-                                               required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="example-url-input" class="col-form-label">Aadhar Number</label>
-                                        <input class="form-control" type="text" name="aadhar_no"
-                                               id="example-url-input" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="example-email-input" class="col-form-label">Address</label>
-                                        <input class="form-control" type="text" name="address" id="example-email-input"
-                                               required>
-                                    </div>
+<div class="main-content-inner">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card">
+                <div class="card-body">
+                    
+                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3" style="border-color: var(--ksp-border-subtle) !important;">
+                        <div>
+                            <h4 class="m-0 text-white font-weight-bold">
+                                <i class="fa fa-id-card-o text-primary mr-2"></i>
+                                New Suspect Biometric Enrollment
+                            </h4>
+                            <small style="color: var(--ksp-text-muted);">ENTER ACCURATE SUSPECT METADATA AND PHOTOGRAPHIC RECORD</small>
+                        </div>
+                        <span class="ksp-badge-ksp">FORM VCSB-CR-01</span>
+                    </div>
 
-                                    <div class="form-group">
-                                        <label for="example-tel-input" class="col-form-label">Picture</label>
-                                        <input class="form-control" type="file" name="image" id="example-tel-input"
-                                               required>
-                                    </div>
-                                    <div class="form-group">
-                                        <button type="submit" class="btn btn-primary">Submit</button>
-                                    </div>
-                                </form>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger">
+                                <i class="fa fa-exclamation-circle mr-2"></i> {{ message|safe }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
 
+                    <form method="post" action="/save_citizen" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Suspect Full Name -->
+                            <div class="col-md-6 form-group">
+                                <label for="nameInput"><i class="fa fa-user mr-1 text-primary"></i> Full Legal Name & Known Aliases</label>
+                                <input class="form-control" type="text" name="name" id="nameInput" placeholder="e.g. Ramesh Kumar (Alias: Tiger)" required>
+                            </div>
+
+                            <!-- Aadhar / UID -->
+                            <div class="col-md-6 form-group">
+                                <label for="aadharInput"><i class="fa fa-id-badge mr-1 text-primary"></i> Aadhar Number / National UID</label>
+                                <input class="form-control aadhar-mono" type="text" name="aadhar_no" id="aadharInput" placeholder="12-digit UID Number" maxlength="16" required>
+                                <small style="color: var(--ksp-text-dim); font-size: 11px;">Unique identifier used for police records deduplication</small>
                             </div>
                         </div>
-                    </div>
-                    <!-- Textual inputs end -->
+
+                        <!-- Address / Police Jurisdiction -->
+                        <div class="form-group">
+                            <label for="addressInput"><i class="fa fa-map-marker mr-1 text-primary"></i> Last Known Address & Police Station Jurisdiction</label>
+                            <input class="form-control" type="text" name="address" id="addressInput" placeholder="e.g. Sector 14, Civic Enclave, Vanguard Metro - 500001" required>
+                        </div>
+
+                        <!-- Biometric Photo Upload with Preview -->
+                        <div class="form-group mb-4">
+                            <label><i class="fa fa-camera mr-1 text-primary"></i> Frontal Mugshot / Facial Evidence</label>
+                            
+                            <div class="p-3 text-center" style="background: rgba(10, 18, 36, 0.7); border: 2px dashed var(--ksp-border); border-radius: 8px;">
+                                <div id="previewContainer" class="mb-3" style="display: none;">
+                                    <img id="imagePreview" src="#" alt="Mugshot Preview" style="max-height: 180px; border-radius: 8px; border: 2px solid var(--ksp-cyan-light); box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                                </div>
+                                <input class="form-control" type="file" name="image" id="mugshotInput" accept="image/*" required onchange="previewMugshot(event)">
+                                <small style="color: var(--ksp-text-muted); display: block; margin-top: 8px;">
+                                    High-resolution passport format or clear facial photograph recommended for 128-D neural embeddings.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between pt-3 border-top" style="border-color: var(--ksp-border-subtle) !important;">
+                            <a href="/view_citizens" class="btn btn-secondary">
+                                <i class="fa fa-arrow-left mr-1"></i> Return to Registry
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa fa-check-circle mr-1"></i> REGISTER IN BIOMETRIC DATABASE
+                            </button>
+                        </div>
+                    </form>
 
                 </div>
             </div>
-
-
         </div>
     </div>
-    </div>
-    <!-- main content area end -->
-{% endblock %}
-{% block js_content %}
-    <script src="{% static  'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
+</div>
+
+<script>
+function previewMugshot(event) {
+    var input = event.target;
+    var previewContainer = document.getElementById('previewContainer');
+    var imagePreview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            imagePreview.src = e.target.result;
+            previewContainer.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
 {% endblock %}

@@ -1,122 +1,79 @@
+# Biometric Criminal Identification & Geo-Tracking Intelligence Platform
 
-# Microsoft Engage Program 2022 (Face-Recognition Challenge)
-**Problem Statement:**
-To develop a browser based application to demonstrate the use of face- recognition.
+**A Product of FraudLens Technologies LLP**
 
+An AI-powered biometric identification and geo-tracking surveillance platform built with Django, `dlib` ResNet-34 128-D facial embeddings, OpenCV HOG detection, and interactive Leaflet.js / Esri ArcGIS movement tracking.
 
-## Criminal Identification System   
-A web applicatiom developed to identify criminals using their photo and webcam, built using python's face-Recognition library.
-   
-## Video Demo
-You can find the video demo of the app: https://youtu.be/9FvcQzpen5Y
+---
 
+## Key Capabilities
 
-## Features of the application
-* Secure Login System (only admin users are allowed)
-* Add Criminals to database
-* Change their status (Wanted/Found)
-* Identify Criminal from photos
-* Identify Criminal in live cameras (webcam)
-* Update Criminal location in the record with date and time of Detection
+- **Role-Based Officer Access & Bcrypt Security**: Officer login (`jnnce@gmail.com` default admin), bcrypt password hashing with automatic legacy-hash upgrade, and admin-restricted officer management (`/add_user`, `/view_users`, `/delete_user`).
+- **Biometric Suspect Registry**: Register, edit, toggle status (`Wanted` / `Free` / `Found`), and delete dossiers (`/add_citizen`, `/view_citizens`, `/edit_citizen/<id>`, `/delete_citizen/<id>`) with automatic 128-D embedding cache invalidation.
+- **Forensic Photo & CCTV Video Analysis**:
+  - Photo scanning (`/detectImage`) with bounding-box annotations, confidence scores, and downloadable annotated captures.
+  - Multi-frame CCTV video scanning (`/detectVideo`) sampling frames at 1 FPS (up to 60 sampled frames) with inline timeline snapshots and automatic sighting logs.
+- **Live Optical Surveillance HUD & Native OpenCV Streamer**:
+  - In-browser real-time webcam HUD (`/live_surveillance`, `/api/scan_frame`) with adjustable match tolerance (`0.35–0.70`), optional high-accuracy GPS telemetry, and throttled evidence snapshot logging.
+  - Standalone native OpenCV launcher (`/detectWithWebcam` -> `run_webcam.py`) sharing Django's recognition and cooldown logging helpers.
+- **Geo-Tracked Movement Trails & CSV Export**:
+  - Interactive Leaflet.js map powered by keyless Esri ArcGIS tiles (`/spotted_criminals`, `/api/detections_map`) plotting chronological waypoints per suspect with aggregated duplicate pins and latest-location indicators.
+  - One-click CSV intelligence export (`/export_detections`) and instant dossier resolution (`/found_thief/<id>`).
 
+---
 
+## Technology Stack
 
-## How to run the application
-### Installation requirements
-First of all, clone the git hub repository on your machine.  
-Make sure you have python downloaded, incase you haven't already visit this link: https://www.python.org/downloads/  
+- **Backend**: Python 3.12, Django 3.2.3, Django REST Framework 3.13.1, WhiteNoise 6.7.0, Gunicorn 21.2.0
+- **AI / Computer Vision**: `face_recognition` 1.3.0 (`dlib` ResNet-34 128-D embeddings + HOG detector), OpenCV 4.8, NumPy 1.26, Pillow 10.0, `pillow-heif`
+- **Mapping & UI**: Leaflet.js, Esri ArcGIS world imagery/street tiles, Bootstrap 4, jQuery
+- **Database**: SQLite (`db.sqlite3`, configurable via `DB_PATH`)
 
-To install the required packages use the following command
+---
 
-```bash
- pip install -r requirements.txt
-```
-Libraries and Framework used:  
-Python == 3.6.15   
-Django == 3.2.3   
-Django Rest Framework == 3.13.1 
-Numpy == 1.18.4 
-OpenCV == 4.5.5.64  
-Pillow == 5.4.1
-Dlib == 19.22.0  
-face-recognition == 1.3.0  
-opencv_python_headless == 4.5.5.64 
-JQuery   
-mySQL database 
-
-In settings.py file change the variable DATABASES:
+## Quick Start (Local)
 
 ```bash
-# settings.py
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'OPTIONS': {
-            'read_default_file': '/path/to/my.cnf',
-        },
-    }
-}
+# 1. One-time environment setup (creates .venv and installs dependencies)
+./setup_local.sh
 
-
-# my.cnf
-[client]
-database = NAME
-user = USER
-password = PASSWORD
-default-character-set = utf8
+# 2. Run migrations, collect static files, and start local server (default port 8010)
+./start_local.sh
 ```
 
+Open **http://127.0.0.1:8010/** and log in with the default admin credentials printed by `start_local.sh`.
 
+---
 
-To start the app
+## Running Tests & Verification
+
 ```bash
- python manage.py runserver
+source .venv/bin/activate
+python manage.py check
+python manage.py test facerecognititon --verbosity=2
 ```
-And open http://127.0.0.1:8000/ at your system
 
+---
 
+## Production Deployment
 
-## Steps to navigate the website
-**1)Login Page**    
-To login enter the following credentials  
-**Police EmailID : gayatri@gmail.com**    
-**Password: gayatri**  
-Hit the Login buttton to enter the website   
-         
-       
-**2)Add Criminals**    
-Under the criminals tab you will see add criminals tab, it will open a form wherein you have to fill criminal data, their photo to register them to the website.  
-     
-       
-**3)View Criminals**   
-Right below the add criminals tab, view criminals tab allows the user to view the data of the criminals present in the database.  
-   
-    
-**4) Identify Criminals**   
-Two options are avialable to identify criminals that is to use a photo and the system will detect if their face is present there or not.
-And the second option is to detect the criminal using webcam.   
-      
-      
- **5)Track Criminals**       
- After detecting the criminals in live cameras the webiste updates the database with the last spotted location and time of the criminal.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker, Render (`render.yaml`), and `start.sh` production instructions.
 
+---
 
+## Project Structure
 
-
-
-
-
-
-    
-## Screenshots
-### Log In Page of the website
-![App Screenshot](screenshots/login.jpg?raw=true "Log In Page")  
-### Dashboard/Identify Criminals
-![App Screenshot](screenshots/dashboard.jpg?raw=true "Log In Page")  
-### For viewing criminals in the Database
-![App Screenshot](screenshots/view_criminals.jpg?raw=true "Log In Page")  
-### Identify criminal in the database with webcam
-![App Screenshot](screenshots/webcam.png?raw=true "Log In Page")     
-### Last Spotted Criminal with date and time
-![App Screenshot](screenshots/track_criminals.jpg?raw=true "Log In Page")    
-
+```text
+.
+├── project28/                 # Django settings, root URLs, WSGI/ASGI entrypoints
+├── facerecognititon/          # Core application (models, views, URLs, tests, templates, static)
+├── run_webcam.py              # Native OpenCV surveillance process
+├── setup_local.sh             # Local .venv & dependency bootstrapper
+├── start_local.sh             # Local development server launcher (port 8010)
+├── start.sh / Dockerfile      # Container & Render production startup
+├── render.yaml                # Render Blueprint deployment spec
+├── requirements.txt           # Pinned Python dependencies
+├── DEPLOYMENT.md              # Cloud & container deployment guide
+├── FraudLens_Biometric_Surveillance_Brochure.pdf
+└── FraudLens_Investor_Pitch_Deck.pptx
+```

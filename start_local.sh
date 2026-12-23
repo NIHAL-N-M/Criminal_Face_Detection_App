@@ -1,36 +1,48 @@
 #!/bin/bash
+set -e
 
-# Local development server startup script
+# Criminal Recognition System - Local Hosting Script
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$DIR"
 
-# Check if virtual environment exists
+# Virtual environment validation
 if [ ! -d ".venv" ]; then
-    echo "❌ Virtual environment not found. Please run ./setup_local.sh first"
-    exit 1
+    echo "❌ Virtual environment not found at .venv"
+    echo "Creating one now..."
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+else
+    source .venv/bin/activate
 fi
 
-# Activate virtual environment
-source .venv/bin/activate
-
-# Set environment variables for local development
+# Environment variables
 export DJANGO_DEBUG=True
-export ALLOWED_HOSTS=localhost,127.0.0.1
-export DB_PATH=db.sqlite3
+export ALLOWED_HOSTS="*"
+export DB_PATH="db.sqlite3"
+export OPENCV_AVFOUNDATION_SKIP_AUTH=1
 
-# Fix camera permissions for macOS
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    export OPENCV_AVFOUNDATION_SKIP_AUTH=1
-fi
+# Default port is 8010 to prevent clashes with other local services
+PORT="${PORT:-${1:-8010}}"
 
-# Run migrations (in case of any pending migrations)
+# Apply any pending migrations
 python manage.py migrate --noinput
 
-# Start Django development server
-echo "🚀 Starting Django development server..."
-echo "📍 Server will be available at: http://127.0.0.1:8000"
-echo "👤 Default login: gayatri@gmail.com / gayatri"
+# Collect static assets
+python manage.py collectstatic --noinput
+
 echo ""
-echo "Press Ctrl+C to stop the server"
+echo "=================================================================="
+echo "🛡️  CRIMINAL RECOGNITION SYSTEM - HOSTED & ACTIVE"
+echo "🏢 A Product of FraudLens Technologies LLP"
+echo "=================================================================="
+echo "🌐 Local Access URL:   http://127.0.0.1:${PORT}/"
+echo "🌐 Network Access URL: http://0.0.0.0:${PORT}/"
+echo "👤 Admin Account:      jnnce@gmail.com"
+echo "🔑 Admin Password:     admin123"
+echo "📹 Webcam Mode:        Live In-Browser HUD & Native OpenCV"
+echo "=================================================================="
+echo "Press Ctrl+C to stop the server."
 echo ""
 
-python manage.py runserver
-
+exec python manage.py runserver 0.0.0.0:${PORT}

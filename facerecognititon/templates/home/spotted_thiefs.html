@@ -1,52 +1,470 @@
 {% extends "layout/base.html" %}
-{% block main_content %}
-    {% load static %}
-    <div class="main-content-inner">
-        <div class="row">
+{% load static %}
 
-            <div class="col-12 mt-5">
-                <div class="card">
-                    <div class="card-body">
-                        <h4 class="header-title">Spotted Wanted People</h4>
-                        {% if messages %}
-                            <div class="span12">
-                                {% for message in messages %}
-                                    <div class="alert alert-success">
-                                        {{ message|safe }}
-                                    </div>
+{% block head_content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+    #detectionsMap {
+        height: 460px;
+        width: 100%;
+        border-radius: 10px;
+        border: 1.5px solid var(--ksp-border-accent);
+        background: #070c18;
+        z-index: 1;
+    }
+    .ksp-leaflet-popup .leaflet-popup-content-wrapper,
+    .ksp-leaflet-popup .leaflet-popup-tip {
+        background: #0f1a30;
+        color: #f8fafc;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    }
+    .ksp-leaflet-popup .leaflet-popup-close-button {
+        color: #94a3b8 !important;
+    }
+    .waypoint-dot-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: #ffffff;
+        font-family: var(--ksp-font-mono);
+        font-weight: 700;
+        font-size: 10px;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+    .waypoint-latest-pulse {
+        position: relative;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    .waypoint-latest-pulse::after {
+        content: '';
+        position: absolute;
+        inset: -7px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        animation: kspMapPulse 1.6s infinite ease-out;
+        opacity: 0.75;
+    }
+    @keyframes kspMapPulse {
+        0% { transform: scale(0.8); opacity: 0.9; }
+        100% { transform: scale(1.7); opacity: 0; }
+    }
+</style>
+{% endblock head_content %}
+
+{% block page_title %}
+<i class="fa fa-crosshairs text-danger mr-2"></i>
+<span>Surveillance Detections & Tracking Stream</span>
+<span class="ksp-badge-ksp" style="color: #f87171; border-color: rgba(239, 68, 68, 0.4);">LIVE-MONITOR</span>
+{% endblock page_title %}
+
+{% block main_content %}
+<div class="main-content-inner">
+
+    <!-- Real-Time Movement Trail & Exact Last-Seen Location Map -->
+    <div class="row mb-4" id="mapSection">
+        <div class="col-12">
+            <div class="card" style="border-color: var(--ksp-border-accent) !important;">
+                <div class="card-body">
+
+                    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap" style="gap: 10px;">
+                        <div>
+                            <h4 class="m-0 text-white font-weight-bold">
+                                <i class="fa fa-map-marker text-danger mr-2"></i>
+                                Live Suspect Geo-Tracking &amp; Movement Trail Map
+                            </h4>
+                            <small style="color: var(--ksp-text-muted);">
+                                EXACT LAST-SEEN LOCATIONS &amp; CHRONOLOGICAL MOVEMENT DOTS CONNECTED BY PATH
+                            </small>
+                        </div>
+
+                        <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                            <select id="suspectTrackFilter" class="form-control form-control-sm" style="width: auto; min-width: 210px;" onchange="renderTracks()">
+                                <option value="ALL">All Wanted Suspects ({{ tracks|length }})</option>
+                                {% for t in tracks %}
+                                    <option value="{{ t.aadhar_no }}">{{ t.name }} ({{ t.total_waypoints }} loc{{ t.total_waypoints|pluralize }})</option>
                                 {% endfor %}
-                            </div>
-                        {% endif %}
-                        <div class="data-tables datatable-dark">
-                            <table id="dataTable3" class="text-center">
-                                <thead class="text-capitalize">
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Aadhar Number</th>
-                                    <th>Address</th>
-                                    <th>Date Spotted</th>
-                                  
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {% for thief in thiefs %}
-                                    <tr>
-                                        <td>{{ thief.name }}</td>
-                                        <td>{{ thief.aadhar_no }}</td>
-                                        <td>{{ thief.address }}</td>
-                                        <td>{{ thief.created_at }}</td>
-                                    </tr>
-                                {% endfor %}
-                                </tbody>
-                            </table>
+                            </select>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="fitMapBounds()">
+                                <i class="fa fa-arrows-alt mr-1"></i> Fit All Pins
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="refreshMapTracks()">
+                                <i class="fa fa-refresh mr-1"></i> Refresh Map
+                            </button>
                         </div>
                     </div>
+
+                    <!-- Interactive Leaflet Map -->
+                    <div id="detectionsMap"></div>
+
+                    <!-- Map Legend -->
+                    <div class="d-flex align-items-center justify-content-between flex-wrap mt-3 pt-2 border-top" style="border-color: var(--ksp-border-subtle) !important; font-size: 11.5px; color: var(--ksp-text-muted); gap: 12px;">
+                        <div class="d-flex align-items-center flex-wrap" style="gap: 16px;">
+                            <span><i class="fa fa-dot-circle-o text-danger mr-1"></i> <strong>Pulsing Pin:</strong> Exact Last-Seen Location</span>
+                            <span><i class="fa fa-circle text-info mr-1"></i> <strong>Numbered Dots (1, 2, 3...):</strong> Chronological Sightings</span>
+                            <span><i class="fa fa-long-arrow-right text-warning mr-1"></i> <strong>Trail Line:</strong> Suspect Movement Path</span>
+                        </div>
+                        <div id="mapSummaryText" style="font-family: var(--ksp-font-mono); color: var(--ksp-cyan-light);">
+                            Tracking {{ tracks|length }} suspect(s)
+                        </div>
+                    </div>
+
                 </div>
             </div>
-            <!-- Dark table end -->
         </div>
     </div>
+
+    <!-- Detections Log Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                        <div>
+                            <h4 class="m-0 text-white font-weight-bold">
+                                <i class="fa fa-video-camera text-danger mr-2"></i>
+                                Real-Time Optical Surveillance Detections
+                            </h4>
+                            <small style="color: var(--ksp-text-muted);">AUTOMATED BIOMETRIC MATCHES FROM DEPLOYED CCTV &amp; OPTICAL NODES</small>
+                        </div>
+                        <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                            <a href="/export_detections?status=Wanted" class="btn btn-secondary btn-sm">
+                                <i class="fa fa-download mr-1"></i> Export CSV
+                            </a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+                                <i class="fa fa-print mr-1"></i> Print Report
+                            </button>
+                            <span class="badge badge-danger px-3 py-2" style="font-family: var(--ksp-font-mono); font-size: 11px;">
+                                <span class="status-dot" style="background: #ef4444; box-shadow: 0 0 8px #ef4444;"></span>
+                                ACTIVE ALERTS: {{ total_active_alerts|default:thiefs|length }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="fa fa-check-circle mr-2"></i> {{ message|safe }}
+                                <button type="button" class="close text-white" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if total_active_alerts > 250 %}
+                        <div class="alert alert-info py-2" style="font-size: 12px;">
+                            <i class="fa fa-info-circle mr-1"></i> Showing latest 250 of {{ total_active_alerts }} active detection alerts. Use <strong>Export CSV</strong> to download the complete log.
+                        </div>
+                    {% endif %}
+
+                    <div class="data-tables datatable-dark table-responsive">
+                        <table id="dataTable3" class="table table-hover text-center">
+                            <thead>
+                                <tr>
+                                    <th>Evidence</th>
+                                    <th>Suspect Name</th>
+                                    <th>Aadhar UID</th>
+                                    <th>Spotted Jurisdiction / Location</th>
+                                    <th>Detection Timestamp</th>
+                                    <th>Alert Status</th>
+                                    <th>Apprehension Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for thief in thiefs %}
+                                    <tr>
+                                        <td style="width: 68px;">
+                                            {% if thief.picture %}
+                                                <a href="/{{ thief.picture }}" target="_blank" title="Open evidence capture">
+                                                    <img src="/{{ thief.picture }}" alt="{{ thief.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1.5px solid rgba(239,68,68,0.6);" onerror="this.onerror=null; this.src='{% static 'assets/images/agency_logo.png' %}';">
+                                                </a>
+                                            {% else %}
+                                                <i class="fa fa-user-secret text-muted"></i>
+                                            {% endif %}
+                                        </td>
+                                        <td class="font-weight-bold text-left text-white" style="font-size: 14px;">
+                                            <i class="fa fa-user-circle text-primary mr-1"></i> {{ thief.name }}
+                                        </td>
+                                        <td class="aadhar-mono">
+                                            {{ thief.aadhar_no }}
+                                        </td>
+                                        <td class="text-left" style="color: var(--ksp-text-muted);">
+                                            <i class="fa fa-map-marker text-danger mr-1"></i> {{ thief.address }}
+                                            {% if thief.latitude and thief.longitude %}
+                                                <div style="font-size: 10.5px; font-family: var(--ksp-font-mono); color: var(--ksp-cyan-light); margin-top: 2px;">
+                                                    GEO: {{ thief.latitude }}, {{ thief.longitude }}
+                                                    {% if thief.parsed_lat != None and thief.parsed_lon != None %}
+                                                        • <a href="#mapSection" onclick="focusOnLocation({{ thief.parsed_lat }}, {{ thief.parsed_lon }}, '{{ thief.aadhar_no|escapejs }}'); return true;" style="color: #38bdf8; text-decoration: underline;">Locate on Map</a>
+                                                    {% endif %}
+                                                    {% if thief.map_url %}
+                                                        • <a href="{{ thief.map_url }}" target="_blank" rel="noopener" style="color: var(--ksp-gold-bright); text-decoration: underline;">Google Maps</a>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td style="font-family: var(--ksp-font-mono); font-size: 12px; color: var(--ksp-cyan-light);">
+                                            {{ thief.created_at|date:"Y-m-d H:i:s" }}
+                                        </td>
+                                        <td>
+                                            <span class="badge-wanted">WANTED TARGET</span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'found_thief' thief_id=thief.pk %}" class="btn-success" title="Mark suspect as apprehended by patrol team">
+                                                <i class="fa fa-handcuffs mr-1"></i> Mark Apprehended
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5" style="color: var(--ksp-text-dim);">
+                                            <i class="fa fa-crosshairs mb-3" style="font-size: 36px; display: block; color: var(--ksp-text-dim);"></i>
+                                            No active surveillance detection alerts at this time. All monitoring nodes normal.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
+
 {% block js_content %}
-    <script src="{% static  'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
-{% endblock %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+var allTracks = {{ tracks_json|safe }};
+
+var darkBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxNativeZoom: 16,
+    maxZoom: 19
+});
+
+var darkLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Labels &copy; Esri',
+    maxNativeZoom: 16,
+    maxZoom: 19
+});
+
+var darkLayer = L.layerGroup([darkBase, darkLabels]);
+
+var streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxNativeZoom: 18,
+    maxZoom: 19
+});
+
+var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxNativeZoom: 18,
+    maxZoom: 19
+});
+
+var map = L.map('detectionsMap', {
+    center: [12.9716, 77.5946],
+    zoom: 6,
+    layers: [darkLayer]
+});
+
+L.control.layers({
+    'Tactical Dark': darkLayer,
+    'Street Map': streetLayer,
+    'Satellite': satelliteLayer
+}).addTo(map);
+
+var trackLayerGroup = L.layerGroup().addTo(map);
+var allMarkers = [];
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function buildPopupHtml(track, wp, index, total) {
+    var imgTag = wp.picture
+        ? `<img src="${escapeHtml(wp.picture)}" style="width:100%; max-height:110px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1px solid ${track.color};" onerror="this.style.display='none'">`
+        : '';
+    var badge = wp.is_latest
+        ? `<span style="background:#ef4444; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">EXACT LAST SEEN</span>`
+        : `<span style="background:rgba(56,189,248,0.2); color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">WAYPOINT #${index + 1} OF ${total}</span>`;
+    var gmaps = `https://www.google.com/maps?q=${wp.lat},${wp.lon}`;
+
+    return `
+        <div style="min-width:210px; max-width:240px; font-family:Inter, sans-serif;">
+            ${imgTag}
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="font-size:14px; color:#fff;">${escapeHtml(track.name)}</strong>
+                ${badge}
+            </div>
+            <div style="font-size:11px; color:#38bdf8; font-family:monospace; margin-bottom:4px;">
+                UID: ${escapeHtml(track.aadhar_no)}
+            </div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:4px;">
+                <i class="fa fa-map-marker" style="color:${track.color};"></i> ${escapeHtml(wp.address || track.address)}
+            </div>
+            <div style="font-size:11px; color:#94a3b8; font-family:monospace;">
+                Exact GPS: ${wp.lat.toFixed(5)}, ${wp.lon.toFixed(5)}<br>
+                First Seen: ${escapeHtml(wp.first_seen)}<br>
+                Last Seen: ${escapeHtml(wp.last_seen)}<br>
+                Sightings Here: ${wp.count}
+            </div>
+            <div style="margin-top:8px;">
+                <a href="${gmaps}" target="_blank" rel="noopener" style="color:#fbbf24; font-size:11px; text-decoration:underline;">
+                    <i class="fa fa-external-link"></i> Open Exact Pin in Google Maps
+                </a>
+            </div>
+        </div>
+    `;
+}
+
+function renderTracks() {
+    trackLayerGroup.clearLayers();
+    allMarkers = [];
+
+    var filterEl = document.getElementById('suspectTrackFilter');
+    var selectedAadhar = filterEl ? filterEl.value : 'ALL';
+
+    var visibleTracks = selectedAadhar === 'ALL'
+        ? allTracks
+        : allTracks.filter(function(t) { return t.aadhar_no === selectedAadhar; });
+
+    var totalDots = 0;
+
+    visibleTracks.forEach(function(track) {
+        if (!track.waypoints || track.waypoints.length === 0) return;
+
+        var latlngs = [];
+        track.waypoints.forEach(function(wp, idx) {
+            latlngs.push([wp.lat, wp.lon]);
+            totalDots += 1;
+
+            var icon;
+            if (wp.is_latest) {
+                icon = L.divIcon({
+                    className: '',
+                    html: `<div class="waypoint-latest-pulse" style="background:${track.color}; color:${track.color};">${idx + 1}</div>`,
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11]
+                });
+            } else {
+                icon = L.divIcon({
+                    className: '',
+                    html: `<div class="waypoint-dot-label" style="width:18px; height:18px; background:${track.color};">${idx + 1}</div>`,
+                    iconSize: [18, 18],
+                    iconAnchor: [9, 9]
+                });
+            }
+
+            var marker = L.marker([wp.lat, wp.lon], { icon: icon, zIndexOffset: wp.is_latest ? 500 : 100 });
+            marker.bindPopup(buildPopupHtml(track, wp, idx, track.waypoints.length), { className: 'ksp-leaflet-popup' });
+            marker.bindTooltip(
+                `${track.name} • #${idx + 1}${wp.is_latest ? ' (LAST SEEN)' : ''} • ${wp.last_seen}`,
+                { direction: 'top', offset: [0, -10] }
+            );
+            marker.addTo(trackLayerGroup);
+            allMarkers.push({ marker: marker, lat: wp.lat, lon: wp.lon, aadhar: track.aadhar_no });
+        });
+
+        // Connect movement dots chronologically with dashed path
+        if (latlngs.length > 1) {
+            L.polyline(latlngs, {
+                color: track.color,
+                weight: 3,
+                opacity: 0.85,
+                dashArray: '7, 6'
+            }).addTo(trackLayerGroup);
+        }
+    });
+
+    var summaryEl = document.getElementById('mapSummaryText');
+    if (summaryEl) {
+        summaryEl.textContent = `Tracking ${visibleTracks.length} suspect(s) • ${totalDots} location dot(s)`;
+    }
+
+    fitMapBounds();
+}
+
+function fitMapBounds() {
+    if (allMarkers.length === 0) {
+        map.setView([12.9716, 77.5946], 6);
+        return;
+    }
+    if (allMarkers.length === 1) {
+        map.setView([allMarkers[0].lat, allMarkers[0].lon], 15);
+        return;
+    }
+    var group = L.featureGroup(allMarkers.map(function(m) { return m.marker; }));
+    map.fitBounds(group.getBounds().pad(0.2));
+}
+
+function focusOnLocation(lat, lon, aadhar) {
+    var filterEl = document.getElementById('suspectTrackFilter');
+    if (filterEl && aadhar && filterEl.value !== 'ALL' && filterEl.value !== aadhar) {
+        filterEl.value = aadhar;
+        renderTracks();
+    }
+    map.flyTo([lat, lon], 16, { duration: 0.8 });
+    setTimeout(function() {
+        var match = allMarkers.find(function(m) {
+            return Math.abs(m.lat - lat) < 0.0005 && Math.abs(m.lon - lon) < 0.0005 && (!aadhar || m.aadhar === aadhar);
+        });
+        if (match) {
+            match.marker.openPopup();
+        }
+    }, 850);
+}
+
+async function refreshMapTracks() {
+    try {
+        var resp = await fetch('/api/detections_map?status=Wanted');
+        if (!resp.ok) return;
+        var data = await resp.json();
+        if (data.success && Array.isArray(data.tracks)) {
+            allTracks = data.tracks;
+            var filterEl = document.getElementById('suspectTrackFilter');
+            var prev = filterEl ? filterEl.value : 'ALL';
+            if (filterEl) {
+                filterEl.innerHTML = `<option value="ALL">All Wanted Suspects (${allTracks.length})</option>`;
+                allTracks.forEach(function(t) {
+                    var opt = document.createElement('option');
+                    opt.value = t.aadhar_no;
+                    opt.textContent = `${t.name} (${t.total_waypoints} loc${t.total_waypoints === 1 ? '' : 's'})`;
+                    filterEl.appendChild(opt);
+                });
+                filterEl.value = prev;
+                if (filterEl.value !== prev) filterEl.value = 'ALL';
+            }
+            renderTracks();
+        }
+    } catch (e) {
+        console.error('Map refresh error:', e);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderTracks();
+});
+</script>
+{% endblock js_content %}

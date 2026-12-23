@@ -1,0 +1,459 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block page_title %}
+<i class="fa fa-video-camera text-primary mr-2"></i>
+<span>Live Optical CCTV Surveillance Console</span>
+<span class="ksp-badge-ksp" style="color: var(--ksp-cyan-light); border-color: rgba(6, 182, 212, 0.4);">CAM-NODE: VCSB-HQ-01</span>
+{% endblock page_title %}
+
+{% block main_content %}
+<div class="main-content-inner">
+    
+    <!-- Top Alert & Telemetry -->
+    {% if messages %}
+        <div class="row">
+            <div class="col-12">
+                {% for message in messages %}
+                    <div class="alert alert-{% if 'error' in message.tags or 'Failed' in message.message %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+                        <i class="fa fa-info-circle mr-2"></i> {{ message|safe }}
+                        <button type="button" class="close text-white" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        
+        <!-- Left: Live CCTV Camera HUD Screen -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3" style="border-color: var(--ksp-border-subtle) !important;">
+                        <div class="d-flex align-items-center">
+                            <span class="status-dot mr-2" id="camStatusDot" style="background: #10b981;"></span>
+                            <div>
+                                <h5 class="m-0 font-weight-bold text-white">Surveillance Optical Sensor Feed</h5>
+                                <small style="color: var(--ksp-text-muted); font-family: var(--ksp-font-mono);">
+                                    NODE: VANGUARD SECURITY BUREAU • HQ INTERSECTION • RES: 640x480
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge" id="aiStatusBadge" style="background: rgba(6,182,212,0.15); color: var(--ksp-cyan-light); border: 1px solid rgba(6,182,212,0.3); font-family: var(--ksp-font-mono);">
+                                <i class="fa fa-microchip mr-1"></i> AI ENGINE: READY
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Video Container with Tactical Overlay -->
+                    <div id="videoContainer" style="position: relative; width: 100%; max-width: 640px; margin: 0 auto; background: #000; border-radius: 10px; overflow: hidden; border: 2px solid var(--ksp-border); box-shadow: 0 10px 30px rgba(0,0,0,0.7);">
+                        
+                        <!-- Real Camera Feed -->
+                        <video id="webcamVideo" autoplay playsinline muted style="width: 100%; height: auto; display: block;"></video>
+                        
+                        <!-- Real-time HUD Tracking Canvas -->
+                        <canvas id="overlayCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+
+                        <!-- HUD Corner Brackets -->
+                        <div style="position: absolute; top: 12px; left: 12px; font-family: var(--ksp-font-mono); font-size: 11px; color: var(--ksp-cyan-light); background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 4px; pointer-events: none;">
+                            <span style="color: #ef4444;">● REC</span> | CAM-01 [LIVE]
+                        </div>
+
+                        <div id="hudGeoBadge" style="position: absolute; bottom: 12px; right: 12px; font-family: var(--ksp-font-mono); font-size: 10px; color: var(--ksp-text-muted); background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 4px; pointer-events: none;">
+                            GEO: 12.9716° N, 77.5946° E (Default HQ)
+                        </div>
+
+                        <!-- Fallback / Camera Placeholder before start -->
+                        <div id="cameraStandby" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(7, 12, 24, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5;">
+                            <i class="fa fa-video-camera mb-3" style="font-size: 48px; color: var(--ksp-cyan-light); opacity: 0.8;"></i>
+                            <h5 class="text-white font-weight-bold mb-1">Optical Surveillance Feed Standby</h5>
+                            <p style="color: var(--ksp-text-muted); font-size: 12.5px; margin-bottom: 20px;">
+                                Click below to initialize hardware optical sensor and engage neural facial recognition
+                            </p>
+                            <button type="button" class="btn btn-primary px-4 py-2" onclick="startCamera()">
+                                <i class="fa fa-play mr-2"></i> ACTIVATE OPTICAL SENSOR
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Canvas for Frame Capturing -->
+                    <canvas id="captureCanvas" style="display: none;"></canvas>
+
+                    <!-- Tactical Controls Bar -->
+                    <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between flex-wrap" style="border-color: var(--ksp-border-subtle) !important; gap: 12px;">
+                        <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                            <button type="button" class="btn btn-primary btn-sm" id="btnToggleCam" onclick="toggleCamera()">
+                                <i class="fa fa-power-off mr-1"></i> <span id="btnToggleText">Standby</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="captureSnapshot()">
+                                <i class="fa fa-camera mr-1"></i> Snapshot Frame
+                            </button>
+                        </div>
+
+                        <div class="d-flex align-items-center flex-wrap" style="gap: 14px; font-size: 12px; color: var(--ksp-text-muted);">
+                            <label class="m-0 d-flex align-items-center" style="gap: 6px;">
+                                <span>Tolerance: <strong id="tolLabel" class="text-white">0.55</strong></span>
+                                <input type="range" id="toleranceSlider" min="0.40" max="0.65" step="0.01" value="0.55" oninput="document.getElementById('tolLabel').textContent=this.value" style="width: 90px;">
+                            </label>
+                            <label class="m-0 d-flex align-items-center" style="gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="autoSnapshotCheck" checked>
+                                <span>Auto-Save Evidence</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <a href="/detectWithWebcam" class="btn btn-secondary btn-sm" title="Launch desktop OpenCV standalone window">
+                                <i class="fa fa-desktop mr-1"></i> Native OpenCV Window
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Real-Time Intelligence & Target Telemetry -->
+        <div class="col-lg-4 mb-4">
+            
+            <!-- Live Target Intercept Card -->
+            <div class="card mb-4" id="targetAlertCard" style="border-color: var(--ksp-border) !important; transition: all 0.3s ease;">
+                <div class="card-body">
+                    
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--ksp-border-subtle) !important;">
+                        <h6 class="m-0 font-weight-bold text-white">
+                            <i class="fa fa-crosshairs text-danger mr-2"></i>
+                            Target Intercept Dossier
+                        </h6>
+                        <span class="badge badge-secondary" id="targetStatusBadge" style="font-family: var(--ksp-font-mono); font-size: 10px;">
+                            SCANNING
+                        </span>
+                    </div>
+
+                    <div id="targetDetails">
+                        <div class="text-center py-4" style="color: var(--ksp-text-dim);">
+                            <i class="fa fa-search mb-2" style="font-size: 28px; opacity: 0.5;"></i>
+                            <div style="font-size: 13px;">No suspicious targets detected in active field.</div>
+                            <small>Continuously processing neural embeddings against Central Biometric Registry.</small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Registry Surveillance Overview -->
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="font-weight-bold text-white mb-3 border-bottom pb-2" style="border-color: var(--ksp-border-subtle) !important;">
+                        <i class="fa fa-shield text-primary mr-2"></i> Node Telemetry
+                    </h6>
+                    
+                    <div class="d-flex justify-content-between mb-2" style="font-size: 13px;">
+                        <span style="color: var(--ksp-text-muted);">Registered Criminals:</span>
+                        <span class="font-weight-bold text-white">{{ total_count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2" style="font-size: 13px;">
+                        <span style="color: var(--ksp-text-muted);">Active Wanted Alerts:</span>
+                        <span class="font-weight-bold text-danger">{{ wanted_count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3" style="font-size: 13px;">
+                        <span style="color: var(--ksp-text-muted);">Inference Model:</span>
+                        <span style="color: var(--ksp-cyan-light); font-family: var(--ksp-font-mono);">ResNet-128D</span>
+                    </div>
+
+                    <a href="/spotted_criminals" class="btn btn-secondary btn-block btn-sm">
+                        <i class="fa fa-history mr-1"></i> View Historical Detections Log
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Tactical Audio Synthesis & Stream Engine -->
+<script>
+var video = document.getElementById('webcamVideo');
+var overlayCanvas = document.getElementById('overlayCanvas');
+var captureCanvas = document.getElementById('captureCanvas');
+var overlayCtx = overlayCanvas.getContext('2d');
+var captureCtx = captureCanvas.getContext('2d');
+
+var isStreaming = false;
+var scanInterval = null;
+var streamObj = null;
+var currentLatitude = '12.9716° N';
+var currentLongitude = '77.5946° E';
+
+// Request high-accuracy live GPS coordinates from browser and watch for movement
+function updateLiveGeoPosition(pos) {
+    currentLatitude = pos.coords.latitude.toFixed(6);
+    currentLongitude = pos.coords.longitude.toFixed(6);
+    var acc = pos.coords.accuracy ? ' (±' + Math.round(pos.coords.accuracy) + 'm)' : '';
+    var geoEl = document.getElementById('hudGeoBadge');
+    if (geoEl) {
+        geoEl.textContent = 'GEO: ' + currentLatitude + ', ' + currentLongitude + acc;
+        geoEl.style.color = '#38bdf8';
+    }
+}
+
+if (navigator.geolocation) {
+    var geoOpts = { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 };
+    navigator.geolocation.getCurrentPosition(updateLiveGeoPosition, function() {}, geoOpts);
+    navigator.geolocation.watchPosition(updateLiveGeoPosition, function() {}, geoOpts);
+}
+
+// Synthesize tactical police radar beep
+function playAlertBeep() {
+    try {
+        var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime); // High pitch warning
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+    } catch(e) {}
+}
+
+// Start user camera
+async function startCamera() {
+    try {
+        streamObj = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+            audio: false
+        });
+        video.srcObject = streamObj;
+        video.onloadedmetadata = function() {
+            video.play();
+            overlayCanvas.width = video.videoWidth || 640;
+            overlayCanvas.height = video.videoHeight || 480;
+            captureCanvas.width = video.videoWidth || 640;
+            captureCanvas.height = video.videoHeight || 480;
+            
+            document.getElementById('cameraStandby').style.display = 'none';
+            document.getElementById('btnToggleText').textContent = 'Deactivate Sensor';
+            document.getElementById('aiStatusBadge').innerHTML = '<i class="fa fa-bolt mr-1"></i> AI ENGINE: SCANNING';
+            isStreaming = true;
+            
+            // Start periodic AI frame scanning (every 800ms)
+            scanInterval = setInterval(scanCurrentFrame, 800);
+        };
+    } catch (err) {
+        alert("Camera Access Error: Please permit camera access in your browser or system settings. Error: " + err.message);
+    }
+}
+
+// Stop user camera
+function stopCamera() {
+    if (scanInterval) {
+        clearInterval(scanInterval);
+        scanInterval = null;
+    }
+    if (streamObj) {
+        streamObj.getTracks().forEach(track => track.stop());
+        streamObj = null;
+    }
+    video.srcObject = null;
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    document.getElementById('cameraStandby').style.display = 'flex';
+    document.getElementById('btnToggleText').textContent = 'Activate Sensor';
+    document.getElementById('aiStatusBadge').innerHTML = '<i class="fa fa-microchip mr-1"></i> AI ENGINE: STANDBY';
+    isStreaming = false;
+}
+
+function toggleCamera() {
+    if (isStreaming) {
+        stopCamera();
+    } else {
+        startCamera();
+    }
+}
+
+// Snapshot
+function captureSnapshot() {
+    if (!isStreaming) return;
+    captureCtx.drawImage(video, 0, 0, captureCanvas.width, captureCanvas.height);
+    var dataUrl = captureCanvas.toDataURL('image/jpeg');
+    var link = document.createElement('a');
+    link.download = 'ksp_surveillance_capture_' + Date.now() + '.jpg';
+    link.href = dataUrl;
+    link.click();
+}
+
+var isScanning = false;
+async function scanCurrentFrame() {
+    if (!isStreaming || isScanning || video.paused || video.ended) return;
+    isScanning = true;
+
+    try {
+        captureCtx.drawImage(video, 0, 0, captureCanvas.width, captureCanvas.height);
+        var base64Img = captureCanvas.toDataURL('image/jpeg', 0.8);
+
+        var tolEl = document.getElementById('toleranceSlider');
+        var snapEl = document.getElementById('autoSnapshotCheck');
+        var response = await fetch('/api/scan_frame', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                image: base64Img,
+                latitude: currentLatitude,
+                longitude: currentLongitude,
+                tolerance: tolEl ? parseFloat(tolEl.value) : 0.55,
+                auto_snapshot: snapEl ? snapEl.checked : true
+            })
+        });
+
+        if (response.ok) {
+            var data = await response.json();
+            renderDetections(data.detections || []);
+        }
+    } catch(err) {
+        console.error("Frame scan error:", err);
+    } finally {
+        isScanning = false;
+    }
+}
+
+// Draw futuristic tactical bounding boxes on overlay canvas
+function renderDetections(detections) {
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    
+    // Scale factor between video size and canvas
+    var scaleX = overlayCanvas.width / (captureCanvas.width || 640);
+    var scaleY = overlayCanvas.height / (captureCanvas.height || 480);
+
+    var wantedDetected = false;
+    var topWantedPerson = null;
+
+    detections.forEach(function(det) {
+        var box = det.box;
+        var top = box.top * scaleY;
+        var right = box.right * scaleX;
+        var bottom = box.bottom * scaleY;
+        var left = box.left * scaleX;
+        var width = right - left;
+        var height = bottom - top;
+
+        var color = det.is_wanted ? '#ef4444' : (det.matched ? '#10b981' : '#06b6d4');
+        var label = det.is_wanted ? ('[WANTED] ' + det.name) : (det.matched ? det.name : 'UNREGISTERED');
+
+        if (det.is_wanted) {
+            wantedDetected = true;
+            topWantedPerson = det;
+        }
+
+        // Draw tactical corner brackets
+        var bracketLen = Math.min(20, width / 3);
+        overlayCtx.strokeStyle = color;
+        overlayCtx.lineWidth = 2.5;
+
+        // Top-left
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(left, top + bracketLen);
+        overlayCtx.lineTo(left, top);
+        overlayCtx.lineTo(left + bracketLen, top);
+        overlayCtx.stroke();
+
+        // Top-right
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(right - bracketLen, top);
+        overlayCtx.lineTo(right, top);
+        overlayCtx.lineTo(right, top + bracketLen);
+        overlayCtx.stroke();
+
+        // Bottom-left
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(left, bottom - bracketLen);
+        overlayCtx.lineTo(left, bottom);
+        overlayCtx.lineTo(left + bracketLen, bottom);
+        overlayCtx.stroke();
+
+        // Bottom-right
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(right - bracketLen, bottom);
+        overlayCtx.lineTo(right, bottom);
+        overlayCtx.lineTo(right, bottom - bracketLen);
+        overlayCtx.stroke();
+
+        // Subtle box fill
+        overlayCtx.fillStyle = det.is_wanted ? 'rgba(239, 68, 68, 0.15)' : 'rgba(6, 182, 212, 0.08)';
+        overlayCtx.fillRect(left, top, width, height);
+
+        // Label Tag
+        overlayCtx.font = "bold 12px 'JetBrains Mono', monospace";
+        var textWidth = overlayCtx.measureText(label).width;
+        overlayCtx.fillStyle = color;
+        overlayCtx.fillRect(left, top - 24, textWidth + 12, 22);
+        overlayCtx.fillStyle = '#ffffff';
+        overlayCtx.fillText(label, left + 6, top - 8);
+    });
+
+    // Update Dossier Panel on right
+    updateDossierPanel(wantedDetected, topWantedPerson);
+}
+
+function updateDossierPanel(isWanted, person) {
+    var detailsEl = document.getElementById('targetDetails');
+    var badgeEl = document.getElementById('targetStatusBadge');
+    var cardEl = document.getElementById('targetAlertCard');
+
+    if (isWanted && person) {
+        playAlertBeep();
+        badgeEl.className = 'badge badge-danger';
+        badgeEl.textContent = 'TARGET LOCKED';
+        cardEl.style.borderColor = 'rgba(239, 68, 68, 0.8)';
+        cardEl.style.boxShadow = '0 0 25px rgba(239, 68, 68, 0.3)';
+
+        detailsEl.innerHTML = `
+            <div class="p-3 mb-3" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px;">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="status-dot" style="background: #ef4444; box-shadow: 0 0 8px #ef4444;"></span>
+                    <strong style="color: #f87171; font-family: var(--ksp-font-mono); font-size: 12px;">CRITICAL RED-CORNER MATCH</strong>
+                </div>
+                <div class="text-white font-weight-bold" style="font-size: 16px;">${person.name}</div>
+                <div style="font-family: var(--ksp-font-mono); color: var(--ksp-cyan-light); font-size: 12px;">UID: ${person.aadhar_no}</div>
+                <div style="font-size: 12px; color: var(--ksp-text-muted); margin-top: 4px;"><i class="fa fa-map-marker text-danger mr-1"></i> ${person.address}</div>
+                <div class="mt-2" style="font-size: 11px; font-family: var(--ksp-font-mono); color: var(--ksp-gold-bright);">
+                    MATCH CONFIDENCE: ${person.confidence}% • AUTO-RECORDED TO DATABASE
+                </div>
+                ${person.snapshot_url ? `<div class="mt-2"><a href="${person.snapshot_url}" target="_blank" style="font-size:11px; color: var(--ksp-cyan-light); text-decoration: underline;"><i class="fa fa-camera mr-1"></i> View Evidence Snapshot</a></div>` : ''}
+            </div>
+            <a href="/spotted_criminals" class="btn btn-danger btn-block btn-sm">
+                <i class="fa fa-crosshairs mr-1"></i> Dispatch Patrol & Intercept
+            </a>
+        `;
+    } else {
+        badgeEl.className = 'badge badge-secondary';
+        badgeEl.textContent = isStreaming ? 'SCANNING ACTIVE' : 'STANDBY';
+        cardEl.style.borderColor = 'var(--ksp-border)';
+        cardEl.style.boxShadow = 'var(--ksp-shadow-subtle)';
+        if (!isWanted) {
+            detailsEl.innerHTML = `
+                <div class="text-center py-4" style="color: var(--ksp-text-dim);">
+                    <i class="fa fa-search mb-2" style="font-size: 28px; opacity: 0.5;"></i>
+                    <div style="font-size: 13px;">No suspicious targets detected in active field.</div>
+                    <small>Continuously processing neural embeddings against Central Biometric Registry.</small>
+                </div>
+            `;
+        }
+    }
+}
+
+// Auto-start camera upon page load
+window.addEventListener('DOMContentLoaded', function() {
+    startCamera();
+});
+</script>
+{% endblock %}

@@ -1,92 +1,102 @@
 {% load static %}
 <!doctype html>
-<html class="no-js" lang="en">
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Crime Identify System</title>
+    <title>Vanguard Civil Security Bureau | Biometric Access Gateway — FraudLens Technologies LLP</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" type="image/png" href="{% static  'assets/images/icon/logo.png' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/font-awesome.min.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/themify-icons.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/metisMenu.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/owl.carousel.min.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/slicknav.min.css' %}">
-    <!-- amchart css -->
-    <link rel="stylesheet" href="https://www.amcharts.com/lib/3/plugins/export/export.css" type="text/css" media="all"/>
-    <!-- others css -->
-    <link rel="stylesheet" href="{% static  'assets/css/typography.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/default-css.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/styles.css' %}">
-    <link rel="stylesheet" href="{% static  'assets/css/responsive.css' %}">
-    <!-- modernizr css -->
-    <script src="{% static  'assets/js/vendor/modernizr-2.8.3.min.js' %}"></script>
+    <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/agency_logo.png' %}">
+    
+    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/themify-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/default-css.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}">
 </head>
 
 <body>
 
-<div id="preloader">
-    <div class="loader"></div>
-</div>
-<!-- preloader area end -->
-<!-- login area start -->
-<div class="login-area">
-    <div class="container">
-        <div class="login-box ptb--100">
+<div class="ksp-login-wrapper">
+    <div class="ksp-login-card">
+        
+        <!-- Header with Agency Crest -->
+        <div class="ksp-login-header">
+            <div class="ksp-login-emblem-box">
+                <img src="{% static 'assets/images/agency_logo.png' %}" alt="Vanguard Civil Security Bureau Crest" class="img-fluid" style="max-height: 72px;">
+            </div>
+            <div class="ksp-login-dept">VANGUARD CIVIL SECURITY BUREAU</div>
+            <div class="ksp-login-system">Biometric Criminal Tracking Portal</div>
+            <div style="margin-top: 8px; display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); font-family: var(--ksp-font-mono); font-size: 10px; color: var(--ksp-cyan-light); letter-spacing: 0.04em;">
+                A PRODUCT OF FRAUDLENS TECHNOLOGIES LLP
+            </div>
+        </div>
+
+        <div class="ksp-login-body">
+            
+            <div class="ksp-classification-banner">
+                <i class="fa fa-shield mr-1"></i> RESTRICTED ACCESS • AUTHORIZED PERSONNEL ONLY
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-danger">
+                        <i class="fa fa-exclamation-circle mr-2"></i> {{ message|safe }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
             <form method="post" action="/login">
                 {% csrf_token %}
-                <div class="login-form-head">
-                    <h4>Sign In</h4>
-                    <img src="{% static 'assets/images/police/police.jpg' %}" width="100" height="100"/>
-                    {% if messages %}
-                        <div class="span12">
-                            {% for message in messages %}
-                                <div class="alert alert-danger">
-                                    {{ message|safe }}
-                                </div>
-                            {% endfor %}
+                
+                <div class="form-group">
+                    <label for="exampleInputEmail1"><i class="fa fa-badge mr-1"></i> Police Email / Service ID</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="background: var(--ksp-bg-canvas); border-color: var(--ksp-border); color: var(--ksp-cyan-light);">
+                                <i class="fa fa-user-secret"></i>
+                            </span>
                         </div>
-                    {% endif %}
+                        <input type="text" class="form-control" id="exampleInputEmail1" name="login_email" placeholder="e.g. jnnce@gmail.com" required autocomplete="username">
+                    </div>
                 </div>
-                <div class="login-form-body">
-                    <div class="form-gp">
-                        <label for="exampleInputEmail1">Police EmailID</label>
-                        <input type="text" id="exampleInputEmail1" name="login_email" required>
-                        <i class="ti-email"></i>
-                    </div>
-                    <div class="form-gp">
-                        <label for="exampleInputPassword1">Password</label>
-                        <input type="password" id="exampleInputPassword1" name="login_password" required>
-                        <i class="ti-lock"></i>
-                    </div>
-            
-                    <div class="submit-btn-area">
-                        <button type="submit" class="btn btn-primary">Login</button>
 
+                <div class="form-group mb-4">
+                    <label for="exampleInputPassword1"><i class="fa fa-key mr-1"></i> Security Passcode</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="background: var(--ksp-bg-canvas); border-color: var(--ksp-border); color: var(--ksp-cyan-light);">
+                                <i class="fa fa-lock"></i>
+                            </span>
+                        </div>
+                        <input type="password" class="form-control" id="exampleInputPassword1" name="login_password" placeholder="••••••••" required autocomplete="current-password">
                     </div>
-
                 </div>
+
+                <button type="submit" class="btn btn-primary btn-block py-2" style="font-size: 14px; font-weight: 700; letter-spacing: 0.05em;">
+                    <i class="fa fa-unlock-alt mr-1"></i> VERIFY & ACCESS CONSOLE
+                </button>
             </form>
+
+            <div class="ksp-login-footer-info">
+                <div>For access credentials, contact <strong>Police IT Command Desk</strong>.</div>
+                <div style="margin-top: 4px; font-family: var(--ksp-font-mono); color: var(--ksp-text-muted);">
+                    POLICE CONTROL ROOM: 112 | SECURE ENCRYPTION: SHA-256
+                </div>
+                <div style="margin-top: 8px; font-size: 10.5px; color: var(--ksp-cyan-light); font-weight: 600;">
+                    A Product of FraudLens Technologies LLP
+                </div>
+            </div>
+
         </div>
+
     </div>
 </div>
-<!-- login area end -->
 
-<!-- jquery latest version -->
-<script src="{% static  'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
-<!-- bootstrap 4 js -->
-<script src="{% static  'assets/js/popper.min.js' %}"></script>
-<script src="{% static  'assets/js/bootstrap.min.js' %}"></script>
-<script src="{% static  'assets/js/owl.carousel.min.js' %}"></script>
-<script src="{% static  'assets/js/metisMenu.min.js' %}"></script>
-<script src="{% static  'assets/js/jquery.slimscroll.min.js' %}"></script>
-<script src="{% static  'assets/js/jquery.slicknav.min.js' %}"></script>
-
-<!-- others plugins -->
-<script src="{% static  'assets/js/plugins.js' %}"></script>
-<script src="{% static  'assets/js/scripts.js' %}"></script>
+<script src="{% static 'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/js/bootstrap.min.js' %}"></script>
 </body>
-
 </html>
