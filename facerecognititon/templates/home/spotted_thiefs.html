@@ -102,7 +102,7 @@
                             <select id="suspectTrackFilter" class="form-control form-control-sm" style="width: auto; min-width: 210px;" onchange="renderTracks()">
                                 <option value="ALL">All Suspects ({{ tracks|length }})</option>
                                 {% for t in tracks %}
-                                    <option value="{{ t.aadhar_no }}">{{ t.name }} ({{ t.total_waypoints }} loc{{ t.total_waypoints|pluralize }})</option>
+                                    <option value="{{ t.aadhar_no }}">{{ t.name }} ({{ t.total_waypoints }} loc)</option>
                                 {% endfor %}
                             </select>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="fitMapBounds()">
@@ -264,9 +264,10 @@
 {% endblock %}
 
 {% block js_content %}
+{{ tracks|json_script:"tracks-data" }}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-var allTracks = {{ tracks_json|safe }};
+var allTracks = JSON.parse(document.getElementById('tracks-data').textContent || '[]');
 var currentStatusFilter = "{{ selected_status|default:'Wanted'|escapejs }}";
 
 var darkOsmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
