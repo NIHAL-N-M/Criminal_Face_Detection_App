@@ -4,7 +4,7 @@
 {% block page_title %}
 <i class="fa fa-database text-primary mr-2"></i>
 <span>Criminal Dossier Database</span>
-<span class="ksp-badge-ksp">VCSB-RECORDS</span>
+<span class="ksp-badge-ksp">RECORDS</span>
 {% endblock page_title %}
 
 {% block main_content %}
@@ -20,7 +20,7 @@
                                 <i class="fa fa-users text-primary mr-2"></i>
                                 Registered Criminals & Suspect Records
                             </h4>
-                            <small style="color: var(--ksp-text-muted);">CENTRAL BIOMETRIC INTELLIGENCE & DOSSIER REPOSITORY</small>
+                            <small style="color: var(--ksp-text-muted);">CRIMINAL FACE DETECTION &amp; TRACKING • BIOMETRIC REPOSITORY</small>
                         </div>
                         <div>
                             <a href="/add_citizen" class="btn btn-primary">
@@ -57,9 +57,9 @@
                                     <tr>
                                         <td style="width: 70px;">
                                             {% if citizen.picture %}
-                                                <img src="/{{ citizen.picture }}" alt="{{ citizen.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--ksp-border-accent); box-shadow: 0 2px 8px rgba(0,0,0,0.5);" onerror="this.onerror=null; this.src='{% static 'assets/images/agency_logo.png' %}';">
+                                                <img src="/{{ citizen.picture }}" alt="{{ citizen.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--ksp-border); box-shadow: 0 2px 8px rgba(0,0,0,0.4);" onerror="this.onerror=null; this.src='{% static 'assets/images/system_logo.png' %}';">
                                             {% else %}
-                                                <div style="width: 44px; height: 44px; border-radius: 6px; background: rgba(30, 41, 59, 0.8); border: 1.5px solid var(--ksp-border); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                                <div style="width: 44px; height: 44px; border-radius: 6px; background: rgba(7, 14, 29, 0.9); border: 1.5px solid var(--ksp-border); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
                                                     <i class="fa fa-user" style="color: var(--ksp-text-muted); font-size: 18px;"></i>
                                                 </div>
                                             {% endif %}

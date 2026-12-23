@@ -5,39 +5,37 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Vanguard Civil Security Bureau | Biometric Access Gateway — FraudLens Technologies LLP</title>
+    <title>Criminal Face Detection and Tracking System | Sign In</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/agency_logo.png' %}">
-    
+    <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/system_logo.png' %}">
+
     <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/font-awesome.min.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/themify-icons.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/default-css.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/styles.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}?v=dark_blue_v3">
 </head>
 
 <body>
 
 <div class="ksp-login-wrapper">
     <div class="ksp-login-card">
-        
-        <!-- Header with Agency Crest -->
+
+        <!-- System Header with Custom Logo -->
         <div class="ksp-login-header">
             <div class="ksp-login-emblem-box">
-                <img src="{% static 'assets/images/agency_logo.png' %}" alt="Vanguard Civil Security Bureau Crest" class="img-fluid" style="max-height: 72px;">
+                <img src="{% static 'assets/images/system_logo.png' %}" alt="Criminal Face Detection and Tracking System Logo" class="img-fluid">
             </div>
-            <div class="ksp-login-dept">VANGUARD CIVIL SECURITY BUREAU</div>
-            <div class="ksp-login-system">Biometric Criminal Tracking Portal</div>
-            <div style="margin-top: 8px; display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); font-family: var(--ksp-font-mono); font-size: 10px; color: var(--ksp-cyan-light); letter-spacing: 0.04em;">
-                A PRODUCT OF FRAUDLENS TECHNOLOGIES LLP
-            </div>
+            <div class="ksp-login-dept">Criminal Face Detection and Tracking System</div>
+            <div class="classic-brand-rule mx-auto my-3"></div>
+            <div class="ksp-login-system">Biometric Identification &amp; Geo-Tracking Portal</div>
         </div>
 
         <div class="ksp-login-body">
-            
+
             <div class="ksp-classification-banner">
-                <i class="fa fa-shield mr-1"></i> RESTRICTED ACCESS • AUTHORIZED PERSONNEL ONLY
+                <i class="fa fa-lock mr-1"></i> RESTRICTED ACCESS • AUTHORIZED PERSONNEL ONLY
             </div>
 
             {% if messages %}
@@ -50,13 +48,13 @@
 
             <form method="post" action="/login">
                 {% csrf_token %}
-                
+
                 <div class="form-group">
-                    <label for="exampleInputEmail1"><i class="fa fa-badge mr-1"></i> Police Email / Service ID</label>
+                    <label for="exampleInputEmail1"><i class="fa fa-envelope-o mr-1"></i> Officer Email / Service ID</label>
                     <div class="input-group">
                         <div class="input-group-prepend">
-                            <span class="input-group-text" style="background: var(--ksp-bg-canvas); border-color: var(--ksp-border); color: var(--ksp-cyan-light);">
-                                <i class="fa fa-user-secret"></i>
+                            <span class="input-group-text" style="background: var(--ksp-bg-input); border-color: var(--ksp-border); color: var(--ksp-cyan-light);">
+                                <i class="fa fa-user"></i>
                             </span>
                         </div>
                         <input type="text" class="form-control" id="exampleInputEmail1" name="login_email" placeholder="e.g. jnnce@gmail.com" required autocomplete="username">
@@ -67,7 +65,7 @@
                     <label for="exampleInputPassword1"><i class="fa fa-key mr-1"></i> Security Passcode</label>
                     <div class="input-group">
                         <div class="input-group-prepend">
-                            <span class="input-group-text" style="background: var(--ksp-bg-canvas); border-color: var(--ksp-border); color: var(--ksp-cyan-light);">
+                            <span class="input-group-text" style="background: var(--ksp-bg-input); border-color: var(--ksp-border); color: var(--ksp-cyan-light);">
                                 <i class="fa fa-lock"></i>
                             </span>
                         </div>
@@ -75,19 +73,13 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block py-2" style="font-size: 14px; font-weight: 700; letter-spacing: 0.05em;">
-                    <i class="fa fa-unlock-alt mr-1"></i> VERIFY & ACCESS CONSOLE
+                <button type="submit" class="btn btn-primary btn-block py-2" style="font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em;">
+                    <i class="fa fa-sign-in mr-1"></i> SIGN IN TO CONSOLE
                 </button>
             </form>
 
             <div class="ksp-login-footer-info">
-                <div>For access credentials, contact <strong>Police IT Command Desk</strong>.</div>
-                <div style="margin-top: 4px; font-family: var(--ksp-font-mono); color: var(--ksp-text-muted);">
-                    POLICE CONTROL ROOM: 112 | SECURE ENCRYPTION: SHA-256
-                </div>
-                <div style="margin-top: 8px; font-size: 10.5px; color: var(--ksp-cyan-light); font-weight: 600;">
-                    A Product of FraudLens Technologies LLP
-                </div>
+                <div>Criminal Face Detection and Tracking System</div>
             </div>
 
         </div>

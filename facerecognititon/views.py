@@ -702,7 +702,7 @@ def exportDetections(request):
         qs = qs.filter(status=status_filter)
 
     response = HttpResponse(content_type='text/csv')
-    filename = f"fraudlens_detections_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    filename = f"criminal_detections_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
 
     writer = csv.writer(response)

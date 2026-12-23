@@ -5,31 +5,31 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Vanguard Civil Security Bureau | Biometric Criminal Identification System — FraudLens Technologies LLP</title>
+    <title>Criminal Face Detection and Tracking System</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/agency_logo.png' %}">
-    
+    <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/system_logo.png' %}">
+
     <!-- Core Bootstrap & Icons -->
     <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/font-awesome.min.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/themify-icons.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/metisMenu.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/slicknav.min.css' %}">
-    
+
     <!-- DataTables CSS -->
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.18/css/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.2.3/css/responsive.bootstrap.min.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.2.3/css/responsive.jqueryui.min.css">
- 
+
     <!-- Baseline styles -->
     <link rel="stylesheet" href="{% static 'assets/css/typography.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/default-css.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/styles.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/responsive.css' %}">
-    
-    <!-- Futuristic Security Command Theme -->
-    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}">
+
+    <!-- Dark Blue Surveillance System Theme -->
+    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}?v=dark_blue_v3">
 
     <script src="{% static 'assets/js/vendor/modernizr-2.8.3.min.js' %}"></script>
 
@@ -40,30 +40,29 @@
 <body>
 
     <div class="page-container">
-       
+
         <!-- Sidebar Navigation -->
         <div class="sidebar-menu">
             <div class="sidebar-header">
                 <div class="ksp-brand-container">
                     <div class="ksp-emblem-wrapper">
-                        <img src="{% static 'assets/images/agency_logo.png' %}" alt="Vanguard Civil Security Bureau Crest" class="ksp-emblem-img">
+                        <img src="{% static 'assets/images/system_logo.png' %}" alt="Criminal Face Detection and Tracking System Logo" class="ksp-emblem-img">
                     </div>
-                    <div class="ksp-brand-title">VANGUARD SECURITY</div>
-                    <div class="ksp-brand-subtitle">Biometric AI Grid</div>
-                    <div style="font-size: 9.5px; color: var(--ksp-gold-bright); font-family: var(--ksp-font-mono); margin-top: 6px; letter-spacing: 0.04em; opacity: 0.9;">
-                        A Product of FraudLens Technologies LLP
-                    </div>
+                    <div class="ksp-brand-title" style="font-family: var(--ksp-font-sans) !important;">Criminal Face Detection and Tracking System</div>
+                    <div class="classic-brand-rule"></div>
+                    <div class="ksp-brand-subtitle">Biometric Surveillance Console</div>
                 </div>
             </div>
-            
+
             <div class="main-menu">
                 <div class="menu-inner">
+                    <div class="sidebar-section-label">Navigation</div>
                     <nav>
                         <ul class="metismenu" id="menu">
                             <li>
                                 <a href="/success"><i class="fa fa-dashboard"></i><span>Command Center</span></a>
                             </li>
-                            
+
                             <li>
                                 <a href="javascript:void(0)" aria-expanded="true"><i class="fa fa-id-card-o"></i><span>Criminal Registry</span></a>
                                 <ul class="collapse">
@@ -71,13 +70,13 @@
                                     <li><a href="/view_citizens"><i class="fa fa-users mr-2"></i> Records Database</a></li>
                                 </ul>
                             </li>
-                            
+
                             <li>
                                 <a href="/live_surveillance"><i class="fa fa-video-camera"></i> <span>Live CCTV Feed</span></a>
                             </li>
 
                             <li>
-                                <a href="/spotted_criminals"><i class="fa fa-crosshairs"></i> <span>Detections Log</span></a>
+                                <a href="/spotted_criminals"><i class="fa fa-map-marker"></i> <span>Geo-Tracking &amp; Log</span></a>
                             </li>
 
                             <li>
@@ -92,17 +91,14 @@
                 </div>
             </div>
 
-            <!-- Operational Node Badge -->
+            <!-- System Status Footer -->
             <div class="sidebar-footer-badge">
                 <div class="status-row">
-                    <span style="color: var(--ksp-text-muted);"><span class="status-dot"></span>CCTNS Node</span>
-                    <span style="color: var(--ksp-cyan-light); font-family: var(--ksp-font-mono);">ONLINE</span>
+                    <span style="color: var(--ksp-text-muted);"><span class="status-dot"></span>Recognition Engine</span>
+                    <span style="color: var(--ksp-cyan-light); font-family: var(--ksp-font-mono); font-size: 10.5px;">ONLINE</span>
                 </div>
-                <div style="font-size: 10px; color: var(--ksp-text-dim); margin-top: 4px; font-family: var(--ksp-font-mono);">
-                    ID: VCSB-CMD-01 • SEC-V4
-                </div>
-                <div style="font-size: 9.5px; color: var(--ksp-cyan-light); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ksp-border-subtle); font-family: var(--ksp-font-mono);">
-                    © FraudLens Technologies LLP
+                <div style="font-size: 10px; color: var(--ksp-text-muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ksp-border-subtle); font-family: var(--ksp-font-mono);">
+                    NODE: HQ-01 • ACTIVE
                 </div>
             </div>
         </div>
@@ -110,22 +106,19 @@
 
         <!-- Main Content Area -->
         <div class="main-content">
-           
-            <!-- Top Command Header -->
+
+            <!-- Top Header -->
             <div class="header-area">
                 <div class="d-flex align-items-center justify-content-between">
-                    
+
                     <div class="d-flex align-items-center">
-                        <div class="nav-btn mr-3">
+                        <div class="nav-btn mr-3" title="Toggle Navigation">
                             <span></span>
                             <span></span>
                             <span></span>
                         </div>
-                        <div class="d-none d-md-flex align-items-center">
-                            <span class="ksp-security-tag mr-3"><i class="fa fa-shield mr-1"></i> RESTRICTED ACCESS</span>
-                            <span class="ksp-security-tag mr-3" style="color: var(--ksp-cyan-light); background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.25);">
-                                <i class="fa fa-cube mr-1"></i> A Product of FraudLens Technologies LLP
-                            </span>
+                        <div class="d-none d-md-flex align-items-center" style="gap: 12px;">
+                            <span class="ksp-security-tag"><i class="fa fa-shield mr-1"></i> AUTHORIZED ACCESS</span>
                             <div class="ksp-live-clock" id="kspLiveClock">
                                 <i class="fa fa-clock-o"></i> <span id="clockDisplay">--:--:-- IST</span>
                             </div>
@@ -135,61 +128,58 @@
                     <!-- User Profile Dropdown -->
                     <div class="header-meta-group">
                         <div class="user-profile dropdown">
-                            <img class="avatar" src="{% static 'assets/images/agency_logo.png' %}" alt="Officer Emblem">
+                            <img class="avatar" src="{% static 'assets/images/system_logo.png' %}" alt="System Avatar">
                             <span class="user-name dropdown-toggle" data-toggle="dropdown">
-                                <span class="d-none d-sm-inline" style="color: var(--ksp-cyan-light); font-size: 11px; display: block; font-family: var(--ksp-font-mono);">OFFICER IN CHARGE</span>
-                                {{ request.session.name|default:"Inspector" }} {{ request.session.surname|default:"VCSB" }}
+                                <span class="d-none d-sm-inline" style="color: var(--ksp-gold-bright); font-size: 10px; display: block; font-family: var(--ksp-font-mono);">AUTHORIZED OFFICER</span>
+                                {{ request.session.name|default:"Officer" }} {{ request.session.surname|default:"Account" }}
                                 <i class="fa fa-angle-down ml-1"></i>
                             </span>
                             <div class="dropdown-menu dropdown-menu-right">
                                 <div class="px-3 py-2 border-bottom" style="border-color: var(--ksp-border-subtle) !important;">
-                                    <div style="font-size: 11px; color: var(--ksp-text-muted);">Jurisdiction</div>
-                                    <div style="font-size: 12px; font-weight: 600; color: #fff;">Vanguard Central HQ</div>
+                                    <div style="font-size: 11px; color: var(--ksp-text-muted);">System</div>
+                                    <div style="font-size: 12px; font-weight: 600; color: #fff;">Criminal Face Detection &amp; Tracking</div>
                                 </div>
-                                <a class="dropdown-item" href="/logout"><i class="fa fa-sign-out mr-2"></i> Terminate Session</a>
+                                <a class="dropdown-item" href="/logout"><i class="fa fa-sign-out mr-2"></i> Sign Out</a>
                             </div>
                         </div>
                     </div>
 
                 </div>
             </div>
-         
+
             <!-- Page Title Area -->
             <div class="page-title-area">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                     <div>
                         <h4 class="ksp-dashboard-title">
                             {% block page_title %}
-                            <i class="fa fa-shield text-warning"></i>
-                            <span>Criminal Biometric Surveillance System</span>
-                            <span class="ksp-badge-ksp">VCSB-INTEL</span>
+                            <i class="fa fa-shield" style="color: var(--ksp-gold-bright);"></i>
+                            <span>Criminal Face Detection and Tracking System</span>
                             {% endblock page_title %}
                         </h4>
                     </div>
                 </div>
             </div>
-       
+
             <!-- Main Inner Dynamic Block -->
             {% block main_content %}
             {% endblock main_content %}
 
         </div>
-  
-        <!-- Professional Department Footer -->
+
+        <!-- Footer -->
         <footer>
             <div class="ksp-footer-content">
                 <div>
-                    <span class="ksp-confidential-tag mr-2">[ CONFIDENTIAL // AUTHORIZED SECURITY DEMO ]</span>
-                    <span>Aegis Civic Authority • Vanguard Civil Security Bureau</span>
-                    <span class="mx-2" style="color: var(--ksp-border-accent);">|</span>
-                    <strong style="color: var(--ksp-cyan-light);">A Product of FraudLens Technologies LLP</strong>
+                    <span class="ksp-confidential-tag mr-2">[ AUTHORIZED USE ]</span>
+                    <span>Criminal Face Detection and Tracking System</span>
                 </div>
-                <div style="font-family: var(--ksp-font-mono); font-size: 11px; color: var(--ksp-text-dim);">
-                    CCTNS Biometric Recognition Engine v3.2 • Powered by FraudLens Technologies LLP
+                <div style="font-family: var(--ksp-font-mono); font-size: 11px; color: var(--ksp-cyan-light);">
+                    Biometric Identification &amp; Geo-Tracking Engine
                 </div>
             </div>
         </footer>
-   
+
     </div>
 
     <!-- Scripts -->
@@ -214,13 +204,12 @@
     <script>
         function updateISTClock() {
             var now = new Date();
-            // Format to IST
             var options = { timeZone: 'Asia/Kolkata', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit' };
             var formatter = new Intl.DateTimeFormat('en-IN', options);
             var parts = formatter.formatToParts(now);
             var dateObj = {};
             parts.forEach(function(p) { dateObj[p.type] = p.value; });
-            var str = (dateObj.year || now.getFullYear()) + '-' + (dateObj.month || '09') + '-' + (dateObj.day || '10') + ' ' + 
+            var str = (dateObj.year || now.getFullYear()) + '-' + (dateObj.month || '09') + '-' + (dateObj.day || '10') + ' ' +
                       (dateObj.hour || '00') + ':' + (dateObj.minute || '00') + ':' + (dateObj.second || '00') + ' IST';
             var clockEl = document.getElementById('clockDisplay');
             if (clockEl) {

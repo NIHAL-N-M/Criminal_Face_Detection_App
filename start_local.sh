@@ -33,8 +33,7 @@ python manage.py collectstatic --noinput
 
 echo ""
 echo "=================================================================="
-echo "🛡️  CRIMINAL RECOGNITION SYSTEM - HOSTED & ACTIVE"
-echo "🏢 A Product of FraudLens Technologies LLP"
+echo "🛡️  CRIMINAL FACE DETECTION AND TRACKING SYSTEM - HOSTED"
 echo "=================================================================="
 echo "🌐 Local Access URL:   http://127.0.0.1:${PORT}/"
 echo "🌐 Network Access URL: http://0.0.0.0:${PORT}/"

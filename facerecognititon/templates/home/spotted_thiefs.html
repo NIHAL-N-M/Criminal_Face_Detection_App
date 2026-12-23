@@ -8,16 +8,16 @@
         height: 460px;
         width: 100%;
         border-radius: 10px;
-        border: 1.5px solid var(--ksp-border-accent);
-        background: #070c18;
+        border: 1.5px solid var(--ksp-border);
+        background: #060d1c;
         z-index: 1;
     }
     .ksp-leaflet-popup .leaflet-popup-content-wrapper,
     .ksp-leaflet-popup .leaflet-popup-tip {
-        background: #0f1a30;
-        color: #f8fafc;
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+        background: #0d182f;
+        color: #f1f5f9;
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.85);
     }
     .ksp-leaflet-popup .leaflet-popup-close-button {
         color: #94a3b8 !important;
@@ -67,7 +67,7 @@
 {% block page_title %}
 <i class="fa fa-crosshairs text-danger mr-2"></i>
 <span>Surveillance Detections & Tracking Stream</span>
-<span class="ksp-badge-ksp" style="color: #f87171; border-color: rgba(239, 68, 68, 0.4);">LIVE-MONITOR</span>
+<span class="ksp-badge-ksp" style="color: #fca5a5; border-color: rgba(239, 68, 68, 0.4);">GEO-TRACKER</span>
 {% endblock page_title %}
 
 {% block main_content %}
@@ -190,7 +190,7 @@
                                         <td style="width: 68px;">
                                             {% if thief.picture %}
                                                 <a href="/{{ thief.picture }}" target="_blank" title="Open evidence capture">
-                                                    <img src="/{{ thief.picture }}" alt="{{ thief.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1.5px solid rgba(239,68,68,0.6);" onerror="this.onerror=null; this.src='{% static 'assets/images/agency_logo.png' %}';">
+                                                    <img src="/{{ thief.picture }}" alt="{{ thief.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1.5px solid rgba(239,68,68,0.6);" onerror="this.onerror=null; this.src='{% static 'assets/images/system_logo.png' %}';">
                                                 </a>
                                             {% else %}
                                                 <i class="fa fa-user-secret text-muted"></i>
