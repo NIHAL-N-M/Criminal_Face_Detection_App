@@ -1,20 +1,20 @@
 /* ==========================================================================
    CRIMINAL FACE DETECTION AND TRACKING SYSTEM
-   FraudLens Technologies LLP — Classic Dark Blue Executive Theme
+   Dark Blue Surveillance & Tracking Theme
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-    --ksp-bg-canvas: #0b1220;
-    --ksp-bg-sidebar: #0f172a;
-    --ksp-bg-card: #142036;
-    --ksp-bg-card-hover: #192844;
-    --ksp-bg-input: #0c1424;
-    --ksp-bg-surface-elevated: #172540;
-    --ksp-border: rgba(148, 163, 184, 0.18);
-    --ksp-border-subtle: rgba(148, 163, 184, 0.10);
-    --ksp-border-accent: rgba(212, 168, 83, 0.45);
+    --ksp-bg-canvas: #060d1c;
+    --ksp-bg-sidebar: #081124;
+    --ksp-bg-card: #0d182f;
+    --ksp-bg-card-hover: #122140;
+    --ksp-bg-input: #070e1d;
+    --ksp-bg-surface-elevated: #101d36;
+    --ksp-border: rgba(96, 165, 250, 0.16);
+    --ksp-border-subtle: rgba(148, 163, 184, 0.09);
+    --ksp-border-accent: rgba(212, 168, 83, 0.4);
 
     --ksp-blue-primary: #2563eb;
     --ksp-blue-hover: #3b82f6;
@@ -32,20 +32,33 @@
     --ksp-text-muted: #94a3b8;
     --ksp-text-dim: #64748b;
 
-    --ksp-font-display: 'Playfair Display', Georgia, serif;
+    --ksp-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --ksp-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --ksp-font-mono: 'JetBrains Mono', monospace;
 
-    --ksp-radius-sm: 6px;
-    --ksp-radius-md: 10px;
-    --ksp-radius-lg: 12px;
+    --ksp-radius-sm: 2px;
+    --ksp-radius-md: 4px;
+    --ksp-radius-lg: 4px;
 
-    --ksp-shadow-subtle: 0 6px 24px rgba(2, 6, 23, 0.45);
-    --ksp-shadow-glow: 0 10px 30px rgba(2, 6, 23, 0.55);
+    --ksp-shadow-subtle: 0 6px 24px rgba(2, 6, 23, 0.5);
+    --ksp-shadow-glow: 0 10px 30px rgba(2, 6, 23, 0.65);
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 35%, #d4a853 50%, #3b82f6 65%, #1d4ed8 100%);
+    z-index: 2000;
+    pointer-events: none;
 }
 
 /* Base Resets & Global Styles */
-html, body {
+html,
+body {
     background-color: var(--ksp-bg-canvas) !important;
     color: var(--ksp-text-main) !important;
     font-family: var(--ksp-font-sans) !important;
@@ -59,13 +72,18 @@ body::before {
     position: fixed;
     inset: 0;
     background:
-        radial-gradient(ellipse at 85% 0%, rgba(37, 99, 235, 0.12) 0%, transparent 50%),
-        radial-gradient(ellipse at 10% 100%, rgba(212, 168, 83, 0.06) 0%, transparent 45%);
+        radial-gradient(ellipse at 85% 0%, rgba(29, 78, 216, 0.14) 0%, transparent 50%),
+        radial-gradient(ellipse at 10% 100%, rgba(15, 23, 42, 0.25) 0%, transparent 45%);
     pointer-events: none;
     z-index: 0;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: var(--ksp-font-sans) !important;
     letter-spacing: -0.015em;
 }
@@ -83,13 +101,16 @@ h1, h2, h3, h4, h5, h6 {
     width: 7px;
     height: 7px;
 }
+
 ::-webkit-scrollbar-track {
     background: var(--ksp-bg-canvas);
 }
+
 ::-webkit-scrollbar-thumb {
     background: #24324c;
     border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
     background: #33476b;
 }
@@ -136,9 +157,9 @@ h1, h2, h3, h4, h5, h6 {
     z-index: 999;
     height: 100vh;
     width: 264px;
-    background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%) !important;
+    background: linear-gradient(180deg, #091328 0%, #050b18 100%) !important;
     border-right: 1px solid var(--ksp-border);
-    box-shadow: 4px 0 24px rgba(2, 6, 23, 0.45);
+    box-shadow: 4px 0 28px rgba(2, 6, 23, 0.65);
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -153,25 +174,75 @@ h1, h2, h3, h4, h5, h6 {
 .ksp-brand-container {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
+    align-items: center;
+    text-align: center;
+}
+
+.ksp-emblem-wrapper {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 3px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(6, 13, 28, 0.9) 75%);
+    border: 1px solid rgba(212, 168, 83, 0.42);
+    box-shadow: 0 4px 18px rgba(2, 6, 23, 0.65);
+}
+
+.ksp-emblem-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
 }
 
 .ksp-brand-title {
     font-family: var(--ksp-font-display) !important;
-    font-size: 16.5px;
+    font-size: 14.5px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.35;
     color: #ffffff;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.005em;
     margin-bottom: 8px;
+}
+
+.brand-wordmark {
+    font-family: var(--ksp-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--ksp-gold-bright);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.login-feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.login-feature-pills span {
+    font-size: 10px;
+    font-family: var(--ksp-font-mono);
+    color: #bfdbfe;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    padding: 3px 9px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
 }
 
 .classic-brand-rule {
     width: 44px;
     height: 2px;
-    background: linear-gradient(90deg, var(--ksp-gold-bright), transparent);
-    margin-bottom: 8px;
+    background: linear-gradient(90deg, transparent, var(--ksp-gold-bright), transparent);
+    margin: 0 auto 8px;
 }
 
 .ksp-brand-subtitle {
@@ -203,12 +274,12 @@ h1, h2, h3, h4, h5, h6 {
     list-style: none;
 }
 
-.metismenu > li {
+.metismenu>li {
     position: relative;
     margin: 3px 12px;
 }
 
-.metismenu > li > a {
+.metismenu>li>a {
     display: flex;
     align-items: center;
     padding: 11px 14px !important;
@@ -221,7 +292,7 @@ h1, h2, h3, h4, h5, h6 {
     text-decoration: none !important;
 }
 
-.metismenu > li > a i {
+.metismenu>li>a i {
     font-size: 15px;
     width: 22px;
     margin-right: 11px;
@@ -229,22 +300,22 @@ h1, h2, h3, h4, h5, h6 {
     transition: color 0.2s ease;
 }
 
-.metismenu > li > a:hover {
+.metismenu>li>a:hover {
     background: rgba(59, 130, 246, 0.12) !important;
     color: #ffffff !important;
     border-color: rgba(147, 197, 253, 0.18);
 }
 
-.metismenu > li.active > a,
-.metismenu > li > a.active {
+.metismenu>li.active>a,
+.metismenu>li>a.active {
     background: linear-gradient(90deg, rgba(37, 99, 235, 0.24) 0%, rgba(30, 58, 138, 0.08) 100%) !important;
     color: #ffffff !important;
     border-color: rgba(96, 165, 250, 0.35);
     box-shadow: inset 3px 0 0 var(--ksp-gold-bright);
 }
 
-.metismenu > li.active > a i,
-.metismenu > li > a.active i {
+.metismenu>li.active>a i,
+.metismenu>li>a.active i {
     color: var(--ksp-gold-bright);
 }
 
@@ -272,7 +343,7 @@ h1, h2, h3, h4, h5, h6 {
 .sidebar-footer-badge {
     padding: 14px 16px;
     margin: 12px;
-    background: rgba(11, 18, 32, 0.85);
+    background: rgba(6, 13, 28, 0.9);
     border: 1px solid var(--ksp-border-subtle);
     border-radius: var(--ksp-radius-sm);
     font-size: 11px;
@@ -299,7 +370,7 @@ h1, h2, h3, h4, h5, h6 {
    TOP HEADER AREA
    ========================================================================== */
 .header-area {
-    background: rgba(15, 23, 42, 0.9) !important;
+    background: rgba(8, 17, 36, 0.92) !important;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--ksp-border);
@@ -365,7 +436,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* User Profile Badge */
 .user-profile {
-    background: rgba(20, 32, 54, 0.9) !important;
+    background: rgba(13, 24, 47, 0.92) !important;
     border: 1px solid var(--ksp-border);
     border-radius: var(--ksp-radius-md);
     padding: 6px 14px !important;
@@ -434,10 +505,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ksp-dashboard-title {
-    font-family: var(--ksp-font-display) !important;
-    font-size: 23px;
+    font-family: var(--ksp-font-sans) !important;
+    font-size: 21px;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -462,10 +533,10 @@ h1, h2, h3, h4, h5, h6 {
    CARDS & PANELS (CLASSIC NAVY)
    ========================================================================== */
 .card {
-    background: linear-gradient(180deg, #16233b 0%, #111c30 100%) !important;
-    border: 1px solid var(--ksp-border) !important;
+    background: linear-gradient(180deg, #0f1d38 0%, #0a1428 100%) !important;
+    border: 1px solid rgba(96, 165, 250, 0.2) !important;
     border-radius: var(--ksp-radius-lg) !important;
-    box-shadow: var(--ksp-shadow-subtle) !important;
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(147, 197, 253, 0.08) !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     color: var(--ksp-text-main) !important;
     overflow: hidden;
@@ -525,10 +596,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ksp-stat-card {
-    background: linear-gradient(145deg, #16233b 0%, #101a2e 100%);
+    background: linear-gradient(145deg, #0f1c36 0%, #0a1428 100%);
     border: 1px solid var(--ksp-border);
+    border-left: 3px solid #2563eb;
     border-radius: var(--ksp-radius-md);
-    padding: 20px;
+    padding: 18px 20px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -658,25 +730,26 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-secondary {
-    background: #1e293b !important;
-    border-color: rgba(148, 163, 184, 0.25) !important;
+    background: #101d36 !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
     color: #e2e8f0 !important;
 }
 
 .btn-secondary:hover {
-    background: #283548 !important;
+    background: #17294d !important;
     border-color: rgba(147, 197, 253, 0.45) !important;
     color: #ffffff !important;
 }
 
-a.btn-danger, a.btn-success {
+a.btn-danger,
+a.btn-success {
     display: inline-flex;
     align-items: center;
-    padding: 6px 14px;
+    padding: 6px 13px;
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    border-radius: 20px;
+    border-radius: 3px;
     font-weight: 700;
     text-decoration: none !important;
 }
@@ -794,7 +867,7 @@ table.dataTable {
 }
 
 table.dataTable thead th {
-    background: #0f172a !important;
+    background: #081124 !important;
     color: #cbd5e1 !important;
     font-size: 11px !important;
     font-weight: 700 !important;
@@ -806,12 +879,12 @@ table.dataTable thead th {
 }
 
 table.dataTable tbody tr {
-    background: #16223a !important;
+    background: #0e1a33 !important;
     transition: background-color 0.18s ease;
 }
 
 table.dataTable tbody tr:hover {
-    background: #1c2c4a !important;
+    background: #142447 !important;
 }
 
 table.dataTable tbody td {
@@ -839,12 +912,12 @@ table.dataTable tbody tr td:last-child {
 .badge-wanted {
     background: var(--ksp-danger-bg);
     color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.35);
+    border: 1px solid rgba(239, 68, 68, 0.38);
     font-family: var(--ksp-font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 12px;
+    padding: 4px 9px;
+    border-radius: 3px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -863,12 +936,12 @@ table.dataTable tbody tr td:last-child {
 .badge-found {
     background: var(--ksp-success-bg);
     color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    border: 1px solid rgba(16, 185, 129, 0.38);
     font-family: var(--ksp-font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 12px;
+    padding: 4px 9px;
+    border-radius: 3px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -993,10 +1066,10 @@ footer {
 .ksp-login-card {
     width: 100%;
     max-width: 470px;
-    background: linear-gradient(180deg, #16233b 0%, #101a2e 100%);
+    background: linear-gradient(180deg, #0f1c36 0%, #091326 100%);
     border: 1px solid var(--ksp-border);
-    border-radius: 14px;
-    box-shadow: 0 28px 65px rgba(2, 6, 23, 0.72);
+    border-radius: 4px;
+    box-shadow: 0 28px 65px rgba(2, 6, 23, 0.85);
     overflow: hidden;
     position: relative;
 }
@@ -1013,13 +1086,43 @@ footer {
 
 .ksp-login-header {
     text-align: center;
-    padding: 36px 32px 24px;
+    padding: 34px 32px 24px;
     border-bottom: 1px solid var(--ksp-border-subtle);
 }
 
+.ksp-login-emblem-box {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.24) 0%, rgba(6, 13, 28, 0.92) 75%);
+    border: 1.5px solid rgba(212, 168, 83, 0.45);
+    border-radius: 50%;
+    box-shadow: 0 6px 24px rgba(2, 6, 23, 0.7);
+    padding: 4px;
+}
+
+.ksp-login-emblem-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.user-profile .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(212, 168, 83, 0.55);
+    margin-right: 10px;
+    object-fit: cover;
+}
+
 .ksp-login-dept {
-    font-family: var(--ksp-font-display) !important;
-    font-size: 22px;
+    font-family: var(--ksp-font-sans) !important;
+    font-size: 20px;
     font-weight: 700;
     line-height: 1.3;
     color: #ffffff;
@@ -1063,8 +1166,17 @@ footer {
 
 /* Animations */
 @keyframes kspPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.9); }
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.4;
+        transform: scale(0.9);
+    }
 }
 
 /* Responsive adjustments */
@@ -1072,17 +1184,21 @@ footer {
     .page-container {
         padding-left: 0;
     }
+
     .sidebar-menu {
         left: -264px;
     }
+
     .sbar_collapsed .sidebar-menu {
         left: 0;
     }
+
     .main-content-inner,
     .page-title-area {
         padding-left: 16px !important;
         padding-right: 16px !important;
     }
+
     .header-area {
         padding: 12px 16px !important;
     }

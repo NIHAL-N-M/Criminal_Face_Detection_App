@@ -57,9 +57,9 @@
                             <div class="col-md-4 form-group">
                                 <label for="statusSelect"><i class="fa fa-flag mr-1 text-primary"></i> Tracking Status</label>
                                 <select class="form-control" name="status" id="statusSelect">
-                                    <option value="Free" {% if citizen.status == 'Free' %}selected{% endif %}>Cleared / Free</option>
-                                    <option value="Wanted" {% if citizen.status == 'Wanted' %}selected{% endif %}>Wanted</option>
-                                    <option value="Found" {% if citizen.status == 'Found' %}selected{% endif %}>Apprehended / Found</option>
+                                    <option value="Free">Cleared / Free</option>
+                                    <option value="Wanted">Wanted</option>
+                                    <option value="Found">Apprehended / Found</option>
                                 </select>
                             </div>
                         </div>
@@ -98,6 +98,10 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    var sel = document.getElementById('statusSelect');
+    if (sel) sel.value = "{{ citizen.status|escapejs }}";
+});
 function previewMugshot(event) {
     var input = event.target;
     var imagePreview = document.getElementById('imagePreview');
