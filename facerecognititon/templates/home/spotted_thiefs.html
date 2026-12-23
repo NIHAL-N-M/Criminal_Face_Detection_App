@@ -7,8 +7,8 @@
     #detectionsMap {
         height: 460px;
         width: 100%;
-        border-radius: 10px;
-        border: 1.5px solid var(--ksp-border);
+        border-radius: 4px;
+        border: 1px solid var(--ksp-border);
         background: #060d1c;
         z-index: 1;
     }
@@ -273,18 +273,6 @@
     var allTracks = JSON.parse(document.getElementById('tracks-data').textContent || '[]');
     var currentStatusFilter = "{{ selected_status|default:'Wanted'|escapejs }}";
 
-    var darkTacticalLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-    });
-
-    var voyagerStreetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-    });
-
     var streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
         maxNativeZoom: 18,
@@ -300,13 +288,11 @@
     var map = L.map('detectionsMap', {
         center: [12.9716, 77.5946],
         zoom: 6,
-        layers: [darkTacticalLayer]
+        layers: [streetLayer]
     });
 
     L.control.layers({
-        'Dark Tactical Map': darkTacticalLayer,
-        'Voyager Street Map': voyagerStreetLayer,
-        'Esri Street Map': streetLayer,
+        'Street Map': streetLayer,
         'Satellite Imagery': satelliteLayer
     }).addTo(map);
 

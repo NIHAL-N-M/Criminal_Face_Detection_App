@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="{% static 'assets/css/responsive.css' %}">
 
     <!-- Branded Dark Blue Enterprise Theme -->
-    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}?v=enterprise_v4">
+    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}?v=enterprise_sharp_v5">
 
     <script src="{% static 'assets/js/vendor/modernizr-2.8.3.min.js' %}"></script>
 
@@ -47,7 +47,8 @@
                         <img src="{% static 'assets/images/system_logo.png' %}" alt="SentinelVision Emblem" class="ksp-emblem-img">
                     </div>
                     <div class="brand-wordmark">SENTINELVISION</div>
-                    <div class="ksp-brand-title" style="font-family: var(--ksp-font-sans) !important;">Criminal Face Detection and Tracking System</div>
+                    <div class="ksp-brand-title" style="font-family: var(--ksp-font-sans) !important;">Criminal Face
+                        Detection and Tracking System</div>
                     <div class="classic-brand-rule"></div>
                     <div class="ksp-brand-subtitle">Enterprise Biometric Suite</div>
                 </div>
@@ -63,26 +64,34 @@
                             </li>
 
                             <li {% if '/add_citizen' in request.path or '/view_citizens' in request.path or '/edit_citizen' in request.path %}class="active"{% endif %}>
-                                <a href="javascript:void(0)" aria-expanded="true"><i class="fa fa-id-card-o"></i><span>Criminal Registry</span></a>
+                                <a href="javascript:void(0)" aria-expanded="true"><i
+                                        class="fa fa-id-card-o"></i><span>Criminal Registry</span></a>
                                 <ul class="collapse {% if '/add_citizen' in request.path or '/view_citizens' in request.path or '/edit_citizen' in request.path %}in{% endif %}">
-                                    <li><a href="/add_citizen"><i class="fa fa-user-plus mr-2"></i> Register Dossier</a></li>
-                                    <li><a href="/view_citizens"><i class="fa fa-users mr-2"></i> Records Database</a></li>
+                                    <li><a href="/add_citizen"><i class="fa fa-user-plus mr-2"></i> Register Dossier</a>
+                                    </li>
+                                    <li><a href="/view_citizens"><i class="fa fa-users mr-2"></i> Records Database</a>
+                                    </li>
                                 </ul>
                             </li>
 
                             <li {% if '/live_surveillance' in request.path %}class="active"{% endif %}>
-                                <a href="/live_surveillance"><i class="fa fa-video-camera"></i> <span>Live CCTV Feed</span></a>
+                                <a href="/live_surveillance"><i class="fa fa-video-camera"></i> <span>Live CCTV
+                                        Feed</span></a>
                             </li>
 
                             <li {% if '/spotted_criminals' in request.path %}class="active"{% endif %}>
-                                <a href="/spotted_criminals"><i class="fa fa-map-marker"></i> <span>Geo-Tracking &amp; Log</span></a>
+                                <a href="/spotted_criminals"><i class="fa fa-map-marker"></i> <span>Geo-Tracking &amp;
+                                        Log</span></a>
                             </li>
 
                             <li {% if '/view_users' in request.path or '/add_user' in request.path %}class="active"{% endif %}>
-                                <a href="javascript:void(0)" aria-expanded="false"><i class="fa fa-user-secret"></i><span>Authorized Officers</span></a>
+                                <a href="javascript:void(0)" aria-expanded="false"><i
+                                        class="fa fa-user-secret"></i><span>Authorized Officers</span></a>
                                 <ul class="collapse {% if '/view_users' in request.path or '/add_user' in request.path %}in{% endif %}">
-                                    <li><a href="/view_users"><i class="fa fa-users mr-2"></i> Officer Directory</a></li>
-                                    <li><a href="/add_user"><i class="fa fa-user-plus mr-2"></i> Authorize Officer</a></li>
+                                    <li><a href="/view_users"><i class="fa fa-users mr-2"></i> Officer Directory</a>
+                                    </li>
+                                    <li><a href="/add_user"><i class="fa fa-user-plus mr-2"></i> Authorize Officer</a>
+                                    </li>
                                 </ul>
                             </li>
                         </ul>
@@ -93,10 +102,13 @@
             <!-- System Status Footer -->
             <div class="sidebar-footer-badge">
                 <div class="status-row">
-                    <span style="color: var(--ksp-text-muted);"><span class="status-dot"></span>Recognition Engine</span>
-                    <span style="color: var(--ksp-cyan-light); font-family: var(--ksp-font-mono); font-size: 10.5px;">ONLINE</span>
+                    <span style="color: var(--ksp-text-muted);"><span class="status-dot"></span>Recognition
+                        Engine</span>
+                    <span
+                        style="color: var(--ksp-cyan-light); font-family: var(--ksp-font-mono); font-size: 10.5px;">ONLINE</span>
                 </div>
-                <div style="font-size: 10px; color: var(--ksp-text-muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ksp-border-subtle); font-family: var(--ksp-font-mono);">
+                <div
+                    style="font-size: 10px; color: var(--ksp-text-muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ksp-border-subtle); font-family: var(--ksp-font-mono);">
                     NODE: HQ-01 • ACTIVE
                 </div>
             </div>
@@ -117,7 +129,7 @@
                             <span></span>
                         </div>
                         <div class="d-none d-md-flex align-items-center" style="gap: 12px;">
-                            <span class="ksp-security-tag"><i class="fa fa-shield mr-1"></i> AUTHORIZED ACCESS</span>
+                            <span class="ksp-security-tag"><i class="fa fa-shield mr-1"></i> SENTINELVISION // CORE</span>
                             <div class="ksp-live-clock" id="kspLiveClock">
                                 <i class="fa fa-clock-o"></i> <span id="clockDisplay">--:--:-- IST</span>
                             </div>
@@ -129,14 +141,19 @@
                         <div class="user-profile dropdown">
                             <img class="avatar" src="{% static 'assets/images/system_logo.png' %}" alt="System Avatar">
                             <span class="user-name dropdown-toggle" data-toggle="dropdown">
-                                <span class="d-none d-sm-inline" style="color: var(--ksp-gold-bright); font-size: 10px; display: block; font-family: var(--ksp-font-mono);">AUTHORIZED OFFICER</span>
-                                {{ request.session.name|default:"Officer" }} {{ request.session.surname|default:"Account" }}
+                                <span class="d-none d-sm-inline"
+                                    style="color: var(--ksp-gold-bright); font-size: 10px; display: block; font-family: var(--ksp-font-mono);">AUTHORIZED
+                                    OFFICER</span>
+                                {{ request.session.name|default:"Officer" }} {{
+                                request.session.surname|default:"Account" }}
                                 <i class="fa fa-angle-down ml-1"></i>
                             </span>
                             <div class="dropdown-menu dropdown-menu-right">
-                                <div class="px-3 py-2 border-bottom" style="border-color: var(--ksp-border-subtle) !important;">
+                                <div class="px-3 py-2 border-bottom"
+                                    style="border-color: var(--ksp-border-subtle) !important;">
                                     <div style="font-size: 11px; color: var(--ksp-text-muted);">System</div>
-                                    <div style="font-size: 12px; font-weight: 600; color: #fff;">Criminal Face Detection &amp; Tracking</div>
+                                    <div style="font-size: 12px; font-weight: 600; color: #fff;">Criminal Face Detection
+                                        &amp; Tracking</div>
                                 </div>
                                 <a class="dropdown-item" href="/logout"><i class="fa fa-sign-out mr-2"></i> Sign Out</a>
                             </div>
@@ -205,9 +222,9 @@
             var formatter = new Intl.DateTimeFormat('en-IN', options);
             var parts = formatter.formatToParts(now);
             var dateObj = {};
-            parts.forEach(function(p) { dateObj[p.type] = p.value; });
+            parts.forEach(function (p) { dateObj[p.type] = p.value; });
             var str = (dateObj.year || now.getFullYear()) + '-' + (dateObj.month || '09') + '-' + (dateObj.day || '10') + ' ' +
-                      (dateObj.hour || '00') + ':' + (dateObj.minute || '00') + ':' + (dateObj.second || '00') + ' IST';
+                (dateObj.hour || '00') + ':' + (dateObj.minute || '00') + ':' + (dateObj.second || '00') + ' IST';
             var clockEl = document.getElementById('clockDisplay');
             if (clockEl) {
                 clockEl.textContent = str;
@@ -221,4 +238,5 @@
     {% endblock js_content %}
 
 </body>
+
 </html>
