@@ -950,6 +950,20 @@ table.dataTable tbody tr td:last-child {
     font-weight: 600;
 }
 
+.scan-card-base {
+    background: rgba(7, 14, 29, 0.88);
+    border: 1px solid var(--ksp-border-subtle);
+    border-radius: 4px;
+}
+
+.scan-card-wanted {
+    border-color: rgba(239, 68, 68, 0.65);
+}
+
+.scan-card-matched {
+    border-color: rgba(16, 185, 129, 0.55);
+}
+
 /* ==========================================================================
    ALERTS & MODALS
    ========================================================================== */

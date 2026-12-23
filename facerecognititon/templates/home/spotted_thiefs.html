@@ -201,7 +201,7 @@
                                         <td style="width: 68px;">
                                             {% if thief.picture %}
                                                 <a href="/{{ thief.picture }}" target="_blank" title="Open evidence capture">
-                                                    <img src="/{{ thief.picture }}" alt="{{ thief.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1.5px solid rgba(239,68,68,0.6);" onerror="this.onerror=null; this.src='{% static 'assets/images/system_logo.png' %}';">
+                                                    <img src="/{{ thief.picture }}" alt="{{ thief.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px; border: 1.5px solid rgba(239,68,68,0.6);" data-fallback="{% static 'assets/images/system_logo.png' %}" onerror="this.onerror=null; this.src=this.dataset.fallback;">
                                                 </a>
                                             {% else %}
                                                 <i class="fa fa-user-secret text-muted"></i>
@@ -219,7 +219,7 @@
                                                 <div style="font-size: 10.5px; font-family: var(--ksp-font-mono); color: var(--ksp-cyan-light); margin-top: 2px;">
                                                     GEO: {{ thief.latitude }}, {{ thief.longitude }}
                                                     {% if thief.parsed_lat != None and thief.parsed_lon != None %}
-                                                        • <a href="#mapSection" onclick="focusOnLocation({{ thief.parsed_lat }}, {{ thief.parsed_lon }}, '{{ thief.aadhar_no|escapejs }}'); return true;" style="color: #38bdf8; text-decoration: underline;">Locate on Map</a>
+                                                        • <a href="#mapSection" data-lat="{{ thief.parsed_lat }}" data-lon="{{ thief.parsed_lon }}" data-aadhar="{{ thief.aadhar_no }}" onclick="focusOnLocation(parseFloat(this.dataset.lat), parseFloat(this.dataset.lon), this.dataset.aadhar); return true;" style="color: #38bdf8; text-decoration: underline;">Locate on Map</a>
                                                     {% endif %}
                                                     {% if thief.map_url %}
                                                         • <a href="{{ thief.map_url }}" target="_blank" rel="noopener" style="color: var(--ksp-gold-bright); text-decoration: underline;">Google Maps</a>

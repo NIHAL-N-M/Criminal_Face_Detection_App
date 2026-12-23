@@ -72,7 +72,7 @@
                                         </td>
                                         <td>
                                             {% if u.pk != current_user_id and u.email != 'jnnce@gmail.com' %}
-                                                <form method="post" action="{% url 'delete_user' user_id=u.pk %}" style="display:inline;" onsubmit="return confirm('Revoke officer access for {{ u.email|escapejs }}?');">
+                                                <form method="post" action="{% url 'delete_user' user_id=u.pk %}" style="display:inline;" data-confirm="Revoke officer access for {{ u.email }}?" onsubmit="return confirm(this.dataset.confirm);">
                                                     {% csrf_token %}
                                                     <button type="submit" class="btn btn-danger btn-sm">
                                                         <i class="fa fa-ban mr-1"></i> Revoke
