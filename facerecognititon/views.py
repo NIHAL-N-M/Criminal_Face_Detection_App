@@ -415,12 +415,12 @@ def login(request):
 
     user = User.objects.filter(email=email).first()
     if not user:
-        messages.error(request, 'Oops, That police ID does not exist')
+        messages.error(request, 'Invalid Officer ID or passcode.')
         return redirect('/')
 
     is_valid, needs_upgrade = _verify_password(password, user.password)
     if not is_valid:
-        messages.error(request, 'Oops, Wrong password, please try a different one')
+        messages.error(request, 'Invalid Officer ID or passcode.')
         return redirect('/')
 
     if needs_upgrade:
@@ -528,7 +528,11 @@ def saveCitizen(request):
     from .models import Criminal
     aadhar_no = request.POST.get('aadhar_no', '').strip()
     if Criminal.objects.filter(aadhar_no=aadhar_no).exists():
-        messages.error(request, "Citizen with that Aadhar Number already exists")
+        messages.error(request, "Dossier with that UID already exists.")
+        return redirect(addCitizen)
+
+    if 'image' not in request.FILES or not request.FILES['image']:
+        messages.error(request, "Please upload a suspect photograph.")
         return redirect(addCitizen)
 
     myfile = request.FILES['image']

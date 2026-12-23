@@ -12,6 +12,7 @@
         background: #060d1c;
         z-index: 1;
     }
+
     .ksp-leaflet-popup .leaflet-popup-content-wrapper,
     .ksp-leaflet-popup .leaflet-popup-tip {
         background: #0d182f;
@@ -19,12 +20,11 @@
         border: 1px solid rgba(96, 165, 250, 0.35);
         box-shadow: 0 12px 32px rgba(2, 6, 23, 0.85);
     }
+
     .ksp-leaflet-popup .leaflet-popup-close-button {
         color: #94a3b8 !important;
     }
-    .dark-osm-tiles {
-        filter: invert(92%) hue-rotate(195deg) brightness(86%) contrast(94%);
-    }
+
     .waypoint-dot-label {
         display: flex;
         align-items: center;
@@ -35,8 +35,9 @@
         font-weight: 700;
         font-size: 10px;
         border: 2px solid #ffffff;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
     }
+
     .waypoint-latest-pulse {
         position: relative;
         width: 22px;
@@ -51,6 +52,7 @@
         font-size: 10px;
         font-weight: 800;
     }
+
     .waypoint-latest-pulse::after {
         content: '';
         position: absolute;
@@ -60,6 +62,7 @@
         animation: kspMapPulse 1.6s infinite ease-out;
         opacity: 0.75;
     }
+
     @keyframes kspMapPulse {
         0% { transform: scale(0.8); opacity: 0.9; }
         100% { transform: scale(1.7); opacity: 0; }
@@ -69,7 +72,7 @@
 
 {% block page_title %}
 <i class="fa fa-crosshairs text-danger mr-2"></i>
-<span>Surveillance Detections & Tracking Stream</span>
+<span>Surveillance Detections &amp; Tracking Stream</span>
 <span class="ksp-badge-ksp" style="color: #fca5a5; border-color: rgba(239, 68, 68, 0.4);">GEO-TRACKER</span>
 {% endblock page_title %}
 
@@ -102,7 +105,7 @@
                             <select id="suspectTrackFilter" class="form-control form-control-sm" style="width: auto; min-width: 210px;" onchange="renderTracks()">
                                 <option value="ALL">All Suspects ({{ tracks|length }})</option>
                                 {% for t in tracks %}
-                                    <option value="{{ t.aadhar_no }}">{{ t.name }} ({{ t.total_waypoints }} loc)</option>
+                                <option value="{{ t.aadhar_no }}">{{ t.name }} ({{ t.total_waypoints }} loc)</option>
                                 {% endfor %}
                             </select>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="fitMapBounds()">
@@ -248,7 +251,7 @@
                                     <tr>
                                         <td colspan="7" class="text-center py-5" style="color: var(--ksp-text-dim);">
                                             <i class="fa fa-crosshairs mb-3" style="font-size: 36px; display: block; color: var(--ksp-text-dim);"></i>
-                                            No active surveillance detection alerts at this time. All monitoring nodes normal.
+                                            No surveillance detection alerts match this filter.
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -267,68 +270,75 @@
 {{ tracks|json_script:"tracks-data" }}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-var allTracks = JSON.parse(document.getElementById('tracks-data').textContent || '[]');
-var currentStatusFilter = "{{ selected_status|default:'Wanted'|escapejs }}";
+    var allTracks = JSON.parse(document.getElementById('tracks-data').textContent || '[]');
+    var currentStatusFilter = "{{ selected_status|default:'Wanted'|escapejs }}";
 
-var darkOsmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    className: 'dark-osm-tiles',
-    maxZoom: 19
-});
+    var darkTacticalLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+    });
 
-var streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri',
-    maxNativeZoom: 18,
-    maxZoom: 19
-});
+    var voyagerStreetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+    });
 
-var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri',
-    maxNativeZoom: 18,
-    maxZoom: 19
-});
+    var streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxNativeZoom: 18,
+        maxZoom: 19
+    });
 
-var map = L.map('detectionsMap', {
-    center: [12.9716, 77.5946],
-    zoom: 6,
-    layers: [darkOsmLayer]
-});
+    var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxNativeZoom: 18,
+        maxZoom: 19
+    });
 
-L.control.layers({
-    'Dark Street Map': darkOsmLayer,
-    'Classic Street': streetLayer,
-    'Satellite Imagery': satelliteLayer
-}).addTo(map);
+    var map = L.map('detectionsMap', {
+        center: [12.9716, 77.5946],
+        zoom: 6,
+        layers: [darkTacticalLayer]
+    });
 
-var trackLayerGroup = L.layerGroup().addTo(map);
-var allMarkers = [];
+    L.control.layers({
+        'Dark Tactical Map': darkTacticalLayer,
+        'Voyager Street Map': voyagerStreetLayer,
+        'Esri Street Map': streetLayer,
+        'Satellite Imagery': satelliteLayer
+    }).addTo(map);
 
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
+    var trackLayerGroup = L.layerGroup().addTo(map);
+    var allMarkers = [];
 
-function buildPopupHtml(track, wp, index, total) {
-    var imgTag = wp.picture
-        ? `<img src="${escapeHtml(wp.picture)}" style="width:100%; max-height:110px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1px solid ${track.color};" onerror="this.style.display='none'">`
-        : '';
-    var badge = wp.is_latest
-        ? `<span style="background:#ef4444; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">EXACT LAST SEEN</span>`
-        : `<span style="background:rgba(56,189,248,0.2); color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">WAYPOINT #${index + 1} OF ${total}</span>`;
-    var gmaps = `https://www.google.com/maps?q=${wp.lat},${wp.lon}`;
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
 
-    return `
+    function buildPopupHtml(track, wp, index, total) {
+        var imgTag = wp.picture
+            ? `<img src="${escapeHtml(wp.picture)}" style="width:100%; max-height:110px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1px solid ${track.color};" onerror="this.style.display='none'">`
+            : '';
+        var badge = wp.is_latest
+            ? `<span style="background:#ef4444; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">EXACT LAST SEEN</span>`
+            : `<span style="background:rgba(56,189,248,0.2); color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">WAYPOINT #${index + 1} OF ${total}</span>`;
+        var gmaps = `https://www.google.com/maps?q=${wp.lat},${wp.lon}`;
+
+        return `
         <div style="min-width:210px; max-width:240px; font-family:Inter, sans-serif;">
             ${imgTag}
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                 <strong style="font-size:14px; color:#fff;">${escapeHtml(track.name)}</strong>
                 ${badge}
             </div>
-            <div style="font-size:11px; color:#38bdf8; font-family:monospace; margin-bottom:4px;">
+            <div style="font-size:11px; color:#93c5fd; font-family:monospace; margin-bottom:4px;">
                 UID: ${escapeHtml(track.aadhar_no)}
             </div>
             <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:4px;">
@@ -341,146 +351,145 @@ function buildPopupHtml(track, wp, index, total) {
                 Sightings Here: ${wp.count}
             </div>
             <div style="margin-top:8px;">
-                <a href="${gmaps}" target="_blank" rel="noopener" style="color:#fbbf24; font-size:11px; text-decoration:underline;">
+                <a href="${gmaps}" target="_blank" rel="noopener" style="color:#d4a853; font-size:11px; text-decoration:underline;">
                     <i class="fa fa-external-link"></i> Open Exact Pin in Google Maps
                 </a>
             </div>
         </div>
     `;
-}
+    }
 
-function renderTracks() {
-    trackLayerGroup.clearLayers();
-    allMarkers = [];
+    function renderTracks() {
+        trackLayerGroup.clearLayers();
+        allMarkers = [];
 
-    var filterEl = document.getElementById('suspectTrackFilter');
-    var selectedAadhar = filterEl ? filterEl.value : 'ALL';
+        var filterEl = document.getElementById('suspectTrackFilter');
+        var selectedAadhar = filterEl ? filterEl.value : 'ALL';
 
-    var visibleTracks = selectedAadhar === 'ALL'
-        ? allTracks
-        : allTracks.filter(function(t) { return t.aadhar_no === selectedAadhar; });
+        var visibleTracks = selectedAadhar === 'ALL'
+            ? allTracks
+            : allTracks.filter(function (t) { return t.aadhar_no === selectedAadhar; });
 
-    var totalDots = 0;
+        var totalDots = 0;
 
-    visibleTracks.forEach(function(track) {
-        if (!track.waypoints || track.waypoints.length === 0) return;
+        visibleTracks.forEach(function (track) {
+            if (!track.waypoints || track.waypoints.length === 0) return;
 
-        var latlngs = [];
-        track.waypoints.forEach(function(wp, idx) {
-            latlngs.push([wp.lat, wp.lon]);
-            totalDots += 1;
+            var latlngs = [];
+            track.waypoints.forEach(function (wp, idx) {
+                latlngs.push([wp.lat, wp.lon]);
+                totalDots += 1;
 
-            var icon;
-            if (wp.is_latest) {
-                icon = L.divIcon({
-                    className: '',
-                    html: `<div class="waypoint-latest-pulse" style="background:${track.color}; color:${track.color};">${idx + 1}</div>`,
-                    iconSize: [22, 22],
-                    iconAnchor: [11, 11]
-                });
-            } else {
-                icon = L.divIcon({
-                    className: '',
-                    html: `<div class="waypoint-dot-label" style="width:18px; height:18px; background:${track.color};">${idx + 1}</div>`,
-                    iconSize: [18, 18],
-                    iconAnchor: [9, 9]
-                });
+                var icon;
+                if (wp.is_latest) {
+                    icon = L.divIcon({
+                        className: '',
+                        html: `<div class="waypoint-latest-pulse" style="background:${track.color}; color:${track.color};">${idx + 1}</div>`,
+                        iconSize: [22, 22],
+                        iconAnchor: [11, 11]
+                    });
+                } else {
+                    icon = L.divIcon({
+                        className: '',
+                        html: `<div class="waypoint-dot-label" style="width:18px; height:18px; background:${track.color};">${idx + 1}</div>`,
+                        iconSize: [18, 18],
+                        iconAnchor: [9, 9]
+                    });
+                }
+
+                var marker = L.marker([wp.lat, wp.lon], { icon: icon, zIndexOffset: wp.is_latest ? 500 : 100 });
+                marker.bindPopup(buildPopupHtml(track, wp, idx, track.waypoints.length), { className: 'ksp-leaflet-popup' });
+                marker.bindTooltip(
+                    `${track.name} • #${idx + 1}${wp.is_latest ? ' (LAST SEEN)' : ''} • ${wp.last_seen}`,
+                    { direction: 'top', offset: [0, -10] }
+                );
+                marker.addTo(trackLayerGroup);
+                allMarkers.push({ marker: marker, lat: wp.lat, lon: wp.lon, aadhar: track.aadhar_no });
+            });
+
+            if (latlngs.length > 1) {
+                L.polyline(latlngs, {
+                    color: track.color,
+                    weight: 3,
+                    opacity: 0.85,
+                    dashArray: '7, 6'
+                }).addTo(trackLayerGroup);
             }
-
-            var marker = L.marker([wp.lat, wp.lon], { icon: icon, zIndexOffset: wp.is_latest ? 500 : 100 });
-            marker.bindPopup(buildPopupHtml(track, wp, idx, track.waypoints.length), { className: 'ksp-leaflet-popup' });
-            marker.bindTooltip(
-                `${track.name} • #${idx + 1}${wp.is_latest ? ' (LAST SEEN)' : ''} • ${wp.last_seen}`,
-                { direction: 'top', offset: [0, -10] }
-            );
-            marker.addTo(trackLayerGroup);
-            allMarkers.push({ marker: marker, lat: wp.lat, lon: wp.lon, aadhar: track.aadhar_no });
         });
 
-        // Connect movement dots chronologically with dashed path
-        if (latlngs.length > 1) {
-            L.polyline(latlngs, {
-                color: track.color,
-                weight: 3,
-                opacity: 0.85,
-                dashArray: '7, 6'
-            }).addTo(trackLayerGroup);
+        var summaryEl = document.getElementById('mapSummaryText');
+        if (summaryEl) {
+            summaryEl.textContent = `Tracking ${visibleTracks.length} suspect(s) • ${totalDots} location dot(s)`;
         }
-    });
 
-    var summaryEl = document.getElementById('mapSummaryText');
-    if (summaryEl) {
-        summaryEl.textContent = `Tracking ${visibleTracks.length} suspect(s) • ${totalDots} location dot(s)`;
+        fitMapBounds();
     }
 
-    fitMapBounds();
-}
-
-function fitMapBounds() {
-    if (allMarkers.length === 0) {
-        map.setView([12.9716, 77.5946], 6);
-        return;
-    }
-    if (allMarkers.length === 1) {
-        map.setView([allMarkers[0].lat, allMarkers[0].lon], 15);
-        return;
-    }
-    var group = L.featureGroup(allMarkers.map(function(m) { return m.marker; }));
-    map.fitBounds(group.getBounds().pad(0.2));
-}
-
-function focusOnLocation(lat, lon, aadhar) {
-    var mapEl = document.getElementById('mapSection');
-    if (mapEl && mapEl.scrollIntoView) {
-        mapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    var filterEl = document.getElementById('suspectTrackFilter');
-    if (filterEl && aadhar && filterEl.value !== 'ALL' && filterEl.value !== aadhar) {
-        filterEl.value = aadhar;
-        renderTracks();
-    }
-    map.invalidateSize();
-    map.flyTo([lat, lon], 16, { duration: 0.8 });
-    setTimeout(function() {
-        var match = allMarkers.find(function(m) {
-            return Math.abs(m.lat - lat) < 0.0005 && Math.abs(m.lon - lon) < 0.0005 && (!aadhar || m.aadhar === aadhar);
-        });
-        if (match) {
-            match.marker.openPopup();
+    function fitMapBounds() {
+        if (allMarkers.length === 0) {
+            map.setView([12.9716, 77.5946], 6);
+            return;
         }
-    }, 850);
-}
+        if (allMarkers.length === 1) {
+            map.setView([allMarkers[0].lat, allMarkers[0].lon], 15);
+            return;
+        }
+        var group = L.featureGroup(allMarkers.map(function (m) { return m.marker; }));
+        map.fitBounds(group.getBounds().pad(0.2));
+    }
 
-async function refreshMapTracks() {
-    try {
-        var resp = await fetch('/api/detections_map?status=' + encodeURIComponent(currentStatusFilter));
-        if (!resp.ok) return;
-        var data = await resp.json();
-        if (data.success && Array.isArray(data.tracks)) {
-            allTracks = data.tracks;
-            var filterEl = document.getElementById('suspectTrackFilter');
-            var prev = filterEl ? filterEl.value : 'ALL';
-            if (filterEl) {
-                filterEl.innerHTML = `<option value="ALL">All Suspects (${allTracks.length})</option>`;
-                allTracks.forEach(function(t) {
-                    var opt = document.createElement('option');
-                    opt.value = t.aadhar_no;
-                    opt.textContent = `${t.name} (${t.total_waypoints} loc${t.total_waypoints === 1 ? '' : 's'})`;
-                    filterEl.appendChild(opt);
-                });
-                filterEl.value = prev;
-                if (filterEl.value !== prev) filterEl.value = 'ALL';
-            }
+    function focusOnLocation(lat, lon, aadhar) {
+        var mapEl = document.getElementById('mapSection');
+        if (mapEl && mapEl.scrollIntoView) {
+            mapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        var filterEl = document.getElementById('suspectTrackFilter');
+        if (filterEl && aadhar && filterEl.value !== 'ALL' && filterEl.value !== aadhar) {
+            filterEl.value = aadhar;
             renderTracks();
         }
-    } catch (e) {
-        console.error('Map refresh error:', e);
+        map.invalidateSize();
+        map.flyTo([lat, lon], 16, { duration: 0.8 });
+        setTimeout(function () {
+            var match = allMarkers.find(function (m) {
+                return Math.abs(m.lat - lat) < 0.0005 && Math.abs(m.lon - lon) < 0.0005 && (!aadhar || m.aadhar === aadhar);
+            });
+            if (match) {
+                match.marker.openPopup();
+            }
+        }, 850);
     }
-}
 
-document.addEventListener('DOMContentLoaded', function() {
-    renderTracks();
-    setTimeout(function() { map.invalidateSize(); }, 200);
-});
+    async function refreshMapTracks() {
+        try {
+            var resp = await fetch('/api/detections_map?status=' + encodeURIComponent(currentStatusFilter));
+            if (!resp.ok) return;
+            var data = await resp.json();
+            if (data.success && Array.isArray(data.tracks)) {
+                allTracks = data.tracks;
+                var filterEl = document.getElementById('suspectTrackFilter');
+                var prev = filterEl ? filterEl.value : 'ALL';
+                if (filterEl) {
+                    filterEl.innerHTML = `<option value="ALL">All Suspects (${allTracks.length})</option>`;
+                    allTracks.forEach(function (t) {
+                        var opt = document.createElement('option');
+                        opt.value = t.aadhar_no;
+                        opt.textContent = `${t.name} (${t.total_waypoints} loc)`;
+                        filterEl.appendChild(opt);
+                    });
+                    filterEl.value = prev;
+                    if (filterEl.value !== prev) filterEl.value = 'ALL';
+                }
+                renderTracks();
+            }
+        } catch (e) {
+            console.error('Map refresh error:', e);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderTracks();
+        setTimeout(function () { map.invalidateSize(); }, 200);
+    });
 </script>
 {% endblock js_content %}

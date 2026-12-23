@@ -189,12 +189,40 @@ h6 {
 
 .ksp-brand-title {
     font-family: var(--ksp-font-display) !important;
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.35;
     color: #ffffff;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.005em;
     margin-bottom: 8px;
+}
+
+.brand-wordmark {
+    font-family: var(--ksp-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--ksp-gold-bright);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.login-feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.login-feature-pills span {
+    font-size: 10px;
+    font-family: var(--ksp-font-mono);
+    color: #bfdbfe;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    padding: 3px 9px;
+    border-radius: 999px;
 }
 
 .classic-brand-rule {
@@ -492,10 +520,10 @@ h6 {
    CARDS & PANELS (CLASSIC NAVY)
    ========================================================================== */
 .card {
-    background: linear-gradient(180deg, #0f1c36 0%, #0a1428 100%) !important;
-    border: 1px solid var(--ksp-border) !important;
+    background: linear-gradient(180deg, #0f1d38 0%, #0a1428 100%) !important;
+    border: 1px solid rgba(96, 165, 250, 0.2) !important;
     border-radius: var(--ksp-radius-lg) !important;
-    box-shadow: var(--ksp-shadow-subtle) !important;
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(147, 197, 253, 0.08) !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     color: var(--ksp-text-main) !important;
     overflow: hidden;

@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Criminal Face Detection and Tracking System</title>
+    <title>SentinelVision | Criminal Face Detection and Tracking System</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/system_logo.png' %}">
 
@@ -17,10 +17,8 @@
     <link rel="stylesheet" href="{% static 'assets/css/slicknav.min.css' %}">
 
     <!-- DataTables CSS -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.18/css/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.2.3/css/responsive.bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.2.3/css/responsive.jqueryui.min.css">
 
     <!-- Baseline styles -->
     <link rel="stylesheet" href="{% static 'assets/css/typography.css' %}">
@@ -28,8 +26,8 @@
     <link rel="stylesheet" href="{% static 'assets/css/styles.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/responsive.css' %}">
 
-    <!-- Dark Blue Surveillance System Theme -->
-    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}?v=dark_blue_v3">
+    <!-- Branded Dark Blue Enterprise Theme -->
+    <link rel="stylesheet" href="{% static 'assets/css/ksp_police_theme.css' %}?v=enterprise_v4">
 
     <script src="{% static 'assets/js/vendor/modernizr-2.8.3.min.js' %}"></script>
 
@@ -46,42 +44,43 @@
             <div class="sidebar-header">
                 <div class="ksp-brand-container">
                     <div class="ksp-emblem-wrapper">
-                        <img src="{% static 'assets/images/system_logo.png' %}" alt="Criminal Face Detection and Tracking System Logo" class="ksp-emblem-img">
+                        <img src="{% static 'assets/images/system_logo.png' %}" alt="SentinelVision Emblem" class="ksp-emblem-img">
                     </div>
+                    <div class="brand-wordmark">SENTINELVISION</div>
                     <div class="ksp-brand-title" style="font-family: var(--ksp-font-sans) !important;">Criminal Face Detection and Tracking System</div>
                     <div class="classic-brand-rule"></div>
-                    <div class="ksp-brand-subtitle">Biometric Surveillance Console</div>
+                    <div class="ksp-brand-subtitle">Enterprise Biometric Suite</div>
                 </div>
             </div>
 
             <div class="main-menu">
                 <div class="menu-inner">
-                    <div class="sidebar-section-label">Navigation</div>
+                    <div class="sidebar-section-label">Operations</div>
                     <nav>
                         <ul class="metismenu" id="menu">
-                            <li>
+                            <li {% if request.path == '/success' %}class="active"{% endif %}>
                                 <a href="/success"><i class="fa fa-dashboard"></i><span>Command Center</span></a>
                             </li>
 
-                            <li>
+                            <li {% if '/add_citizen' in request.path or '/view_citizens' in request.path or '/edit_citizen' in request.path %}class="active"{% endif %}>
                                 <a href="javascript:void(0)" aria-expanded="true"><i class="fa fa-id-card-o"></i><span>Criminal Registry</span></a>
-                                <ul class="collapse">
+                                <ul class="collapse {% if '/add_citizen' in request.path or '/view_citizens' in request.path or '/edit_citizen' in request.path %}in{% endif %}">
                                     <li><a href="/add_citizen"><i class="fa fa-user-plus mr-2"></i> Register Dossier</a></li>
                                     <li><a href="/view_citizens"><i class="fa fa-users mr-2"></i> Records Database</a></li>
                                 </ul>
                             </li>
 
-                            <li>
+                            <li {% if '/live_surveillance' in request.path %}class="active"{% endif %}>
                                 <a href="/live_surveillance"><i class="fa fa-video-camera"></i> <span>Live CCTV Feed</span></a>
                             </li>
 
-                            <li>
+                            <li {% if '/spotted_criminals' in request.path %}class="active"{% endif %}>
                                 <a href="/spotted_criminals"><i class="fa fa-map-marker"></i> <span>Geo-Tracking &amp; Log</span></a>
                             </li>
 
-                            <li>
+                            <li {% if '/view_users' in request.path or '/add_user' in request.path %}class="active"{% endif %}>
                                 <a href="javascript:void(0)" aria-expanded="false"><i class="fa fa-user-secret"></i><span>Authorized Officers</span></a>
-                                <ul class="collapse">
+                                <ul class="collapse {% if '/view_users' in request.path or '/add_user' in request.path %}in{% endif %}">
                                     <li><a href="/view_users"><i class="fa fa-users mr-2"></i> Officer Directory</a></li>
                                     <li><a href="/add_user"><i class="fa fa-user-plus mr-2"></i> Authorize Officer</a></li>
                                 </ul>
@@ -175,7 +174,7 @@
                     <span>Criminal Face Detection and Tracking System</span>
                 </div>
                 <div style="font-family: var(--ksp-font-mono); font-size: 11px; color: var(--ksp-cyan-light);">
-                    Biometric Identification &amp; Geo-Tracking Engine
+                    SentinelVision Biometric &amp; Geo-Tracking Platform
                 </div>
             </div>
         </footer>
@@ -186,14 +185,12 @@
     <script src="{% static 'assets/js/vendor/jquery-2.2.4.min.js' %}"></script>
     <script src="{% static 'assets/js/popper.min.js' %}"></script>
     <script src="{% static 'assets/js/bootstrap.min.js' %}"></script>
-    <script src="{% static 'assets/js/owl.carousel.min.js' %}"></script>
     <script src="{% static 'assets/js/metisMenu.min.js' %}"></script>
     <script src="{% static 'assets/js/jquery.slimscroll.min.js' %}"></script>
     <script src="{% static 'assets/js/jquery.slicknav.min.js' %}"></script>
 
     <!-- DataTables JS -->
     <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.js"></script>
-    <script src="https://cdn.datatables.net/1.10.18/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.18/js/dataTables.bootstrap4.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.2.3/js/dataTables.responsive.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.2.3/js/responsive.bootstrap.min.js"></script>
