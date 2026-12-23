@@ -44,18 +44,6 @@
     --ksp-shadow-glow: 0 10px 30px rgba(2, 6, 23, 0.65);
 }
 
-body::after {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 35%, #d4a853 50%, #3b82f6 65%, #1d4ed8 100%);
-    z-index: 2000;
-    pointer-events: none;
-}
-
 /* Base Resets & Global Styles */
 html,
 body {
