@@ -15,6 +15,9 @@ An enterprise-grade biometric identification, optical CCTV surveillance, and geo
 ### Criminal Dossier Database
 ![Criminal Dossier Database](imgs/criminal_registry.png)
 
+### Geo-Tracking &amp; Movement Trail Map
+![Geo-Tracking & Movement Trail Map](imgs/geo_tracking_map.png)
+
 ---
 
 ## Core Capabilities
