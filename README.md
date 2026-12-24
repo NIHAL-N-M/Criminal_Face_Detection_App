@@ -4,6 +4,19 @@ An enterprise-grade biometric identification, optical CCTV surveillance, and geo
 
 ---
 
+## Interface Screenshots
+
+### Command Center Dashboard
+![Command Center Dashboard](imgs/command_center.png)
+
+### Live Optical CCTV Surveillance HUD
+![Live Optical CCTV Surveillance HUD](imgs/live_surveillance.png)
+
+### Criminal Dossier Database
+![Criminal Dossier Database](imgs/criminal_registry.png)
+
+---
+
 ## Core Capabilities
 
 | Module | Description |
@@ -122,5 +135,7 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker (`Dockerfile`), Render (`render.ya
 ├── render.yaml                # Render Blueprint deployment spec
 ├── requirements.txt           # Pinned Python dependencies
 ├── LICENSE                    # MIT License
-└── DEPLOYMENT.md              # Cloud & container deployment guide
+├── DEPLOYMENT.md              # Cloud & container deployment guide
+├── SentinelVision_Product_Brochure.pdf  # 2-page product overview & screenshots brochure
+└── imgs/                      # UI screenshots rendered in documentation
 ```

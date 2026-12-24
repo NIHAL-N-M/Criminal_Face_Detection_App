@@ -71,6 +71,9 @@ wheels/
 .ipynb_checkpoints
 *.ipynb
 
+# Local raw screenshots (clean renamed PNGs in imgs/ are tracked)
+imgs/Screenshot*
+
 # Secrets
 *.pem
 *.key
